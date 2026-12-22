@@ -27,7 +27,7 @@ export async function wyslijZdjecia(zdjecia, onPostep) {
     return zdjecia.map((zdjecie) => zdjecie.id);
 }
 
-function PrzyciskAparatu({ etykieta, wiele, onPliki, className }) {
+function PrzyciskAparatu({ etykieta, wiele, zajety, onPliki, className }) {
     return (
         <label className={`flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-400 bg-slate-50 hover:bg-blue-50 hover:border-blue-500 text-slate-700 font-semibold text-center cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-blue-600 ${className}`}>
             <Ikona nazwa="aparat" className="w-8 h-8" />
@@ -36,6 +36,7 @@ function PrzyciskAparatu({ etykieta, wiele, onPliki, className }) {
                 type="file"
                 accept="image/*"
                 multiple={wiele}
+                disabled={zajety}
                 className="sr-only"
                 onChange={(e) => {
                     onPliki([...e.target.files]);
@@ -47,13 +48,16 @@ function PrzyciskAparatu({ etykieta, wiele, onPliki, className }) {
 }
 
 // Kilka zdjęć produktu. Pierwsze jest główne; dotknięcie innego ustawia je jako główne.
-export function ZdjeciaPanelu({ zdjecia, maks, onZmiana, onBlad }) {
+// Zmniejszanie zdjęć w telefonie chwilę trwa, a w tym czasie można już przestawiać i usuwać inne. Dlatego `onZmiana`
+// dostaje funkcję działającą na aktualnej liście, a `onCzeka` (+1/-1) pozwala wstrzymać zapis do końca wczytywania.
+export function ZdjeciaPanelu({ zdjecia, maks, onZmiana, onCzeka, onBlad }) {
     const [czeka, setCzeka] = useState(false);
 
     const dodaj = async (pliki) => {
         if (pliki.length === 0) return;
         onBlad(pliki.length > maks - zdjecia.length ? `Można dodać najwyżej ${maks} zdjęć. Reszta została pominięta.` : '');
         setCzeka(true);
+        onCzeka(1);
         const gotowe = [];
         for (const plik of pliki.slice(0, maks - zdjecia.length)) {
             try {
@@ -62,8 +66,9 @@ export function ZdjeciaPanelu({ zdjecia, maks, onZmiana, onBlad }) {
                 onBlad(err.message);
             }
         }
-        onZmiana([...zdjecia, ...gotowe]);
+        onZmiana((teraz) => [...teraz, ...gotowe].slice(0, maks));
         setCzeka(false);
+        onCzeka(-1);
     };
 
     return (
@@ -74,7 +79,7 @@ export function ZdjeciaPanelu({ zdjecia, maks, onZmiana, onBlad }) {
                         <button
                             type="button"
                             disabled={i === 0}
-                            onClick={() => onZmiana([zdjecie, ...zdjecia.filter((z) => z !== zdjecie)])}
+                            onClick={() => onZmiana((teraz) => [zdjecie, ...teraz.filter((z) => z !== zdjecie)])}
                             aria-label={i === 0 ? 'Zdjęcie główne' : `Ustaw zdjęcie ${i + 1} jako główne`}
                             className={`block w-full h-full rounded-xl overflow-hidden ${i === 0 ? 'ring-3 ring-blue-600' : 'ring-1 ring-slate-300'}`}
                         >
@@ -83,7 +88,7 @@ export function ZdjeciaPanelu({ zdjecia, maks, onZmiana, onBlad }) {
                         {i === 0 && <span className="absolute left-1.5 bottom-1.5 bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-md pointer-events-none">Główne</span>}
                         <button
                             type="button"
-                            onClick={() => onZmiana(zdjecia.filter((z) => z !== zdjecie))}
+                            onClick={() => onZmiana((teraz) => teraz.filter((z) => z !== zdjecie))}
                             aria-label={`Usuń zdjęcie ${i + 1}`}
                             className="absolute -top-2 -right-2 w-11 h-11 flex items-center justify-center"
                         >
@@ -96,6 +101,7 @@ export function ZdjeciaPanelu({ zdjecia, maks, onZmiana, onBlad }) {
                 {zdjecia.length < maks && (
                     <PrzyciskAparatu
                         wiele
+                        zajety={czeka}
                         etykieta={czeka ? 'Chwila…' : 'Dodaj zdjęcia'}
                         onPliki={dodaj}
                         className={zdjecia.length === 0 ? 'col-span-3 h-36' : 'aspect-square'}
@@ -110,14 +116,21 @@ export function ZdjeciaPanelu({ zdjecia, maks, onZmiana, onBlad }) {
 }
 
 // Jedno zdjęcie (przed albo po)
-export function JednoZdjecie({ etykieta, zdjecie, onZmiana, onBlad }) {
+export function JednoZdjecie({ etykieta, zdjecie, onZmiana, onCzeka, onBlad }) {
+    const [czeka, setCzeka] = useState(false);
+
     const wybierz = async ([plik]) => {
         if (!plik) return;
         onBlad('');
+        setCzeka(true);
+        onCzeka(1);
         try {
             onZmiana(nowe(await przygotujZdjecie(plik)));
         } catch (err) {
             onBlad(err.message);
+        } finally {
+            setCzeka(false);
+            onCzeka(-1);
         }
     };
 
@@ -128,12 +141,12 @@ export function JednoZdjecie({ etykieta, zdjecie, onZmiana, onBlad }) {
                 <>
                     <Image src={zdjecie.podglad} alt={`Zdjęcie: ${etykieta}`} width={400} height={300} className="w-full aspect-4/3 object-cover rounded-xl ring-1 ring-slate-300" />
                     <label className="mt-1 flex items-center justify-center min-h-11 text-blue-700 font-semibold underline cursor-pointer">
-                        Zmień
-                        <input type="file" accept="image/*" className="sr-only" onChange={(e) => wybierz([...e.target.files])} />
+                        {czeka ? 'Chwila…' : 'Zmień'}
+                        <input type="file" accept="image/*" disabled={czeka} className="sr-only" onChange={(e) => wybierz([...e.target.files])} />
                     </label>
                 </>
             ) : (
-                <PrzyciskAparatu etykieta="Dodaj zdjęcie" onPliki={wybierz} className="aspect-4/3" />
+                <PrzyciskAparatu etykieta={czeka ? 'Chwila…' : 'Dodaj zdjęcie'} zajety={czeka} onPliki={wybierz} className="aspect-4/3" />
             )}
         </div>
     );

@@ -56,6 +56,8 @@ function EdycjaRealizacji({ realizacja, onStan, onKomunikat, onBladApi }) {
     const [blad, setBlad] = useState('');
     const [trwa, setTrwa] = useState('');
     const [usuwanie, setUsuwanie] = useState(false);
+    const [wczytywane, setWczytywane] = useState(0); // ile zdjęć jest właśnie zmniejszanych
+    const naCzeka = (ile) => setWczytywane((n) => n + ile);
 
     const wykonaj = async (akcja, komunikat) => {
         setBlad('');
@@ -96,8 +98,8 @@ function EdycjaRealizacji({ realizacja, onStan, onKomunikat, onBladApi }) {
             <div className="bg-white rounded-2xl p-5 space-y-6">
                 <div>
                     <div className="grid grid-cols-2 gap-4">
-                        <JednoZdjecie etykieta="Przed" zdjecie={przed} onZmiana={setPrzed} onBlad={setBlad} />
-                        <JednoZdjecie etykieta="Po" zdjecie={po} onZmiana={setPo} onBlad={setBlad} />
+                        <JednoZdjecie etykieta="Przed" zdjecie={przed} onZmiana={setPrzed} onCzeka={naCzeka} onBlad={setBlad} />
+                        <JednoZdjecie etykieta="Po" zdjecie={po} onZmiana={setPo} onCzeka={naCzeka} onBlad={setBlad} />
                     </div>
                     <p className="mt-2 text-sm text-slate-600">Telefon poziomo, to samo miejsce i kąt. Bez twarzy, tablic rejestracyjnych i numerów domów. Zapytaj właściciela posesji o zgodę.</p>
                 </div>
@@ -106,7 +108,9 @@ function EdycjaRealizacji({ realizacja, onStan, onKomunikat, onBladApi }) {
                 </Pole>
                 <Blad>{blad}</Blad>
                 <div className="flex flex-col sm:flex-row-reverse gap-3">
-                    <button type="submit" disabled={Boolean(trwa)} className={`${klasaPrzycisku.glowny} sm:flex-1`}>{trwa || 'Zapisz'}</button>
+                    <button type="submit" disabled={Boolean(trwa) || wczytywane > 0} className={`${klasaPrzycisku.glowny} sm:flex-1`}>
+                        {trwa || (wczytywane > 0 ? 'Wczytuję zdjęcia…' : 'Zapisz')}
+                    </button>
                     {realizacja && <button type="button" disabled={Boolean(trwa)} onClick={() => setUsuwanie(true)} className={klasaPrzycisku.usun}>Usuń</button>}
                 </div>
             </div>

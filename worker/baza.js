@@ -36,8 +36,12 @@ export async function daneStrony(env) {
 
 export function adresIp(request) {
     const ip = request.headers.get('CF-Connecting-IP') || 'lokalnie';
-    // Jedno łącze IPv6 ma miliardy adresów, dlatego liczymy całą sieć /64
-    return ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+    if (!ip.includes(':')) return ip;
+    // Jedno łącze IPv6 ma miliardy adresów, dlatego liczymy całą sieć /64 (pierwsze 4 grupy).
+    // „::” to skrót zer, więc najpierw trzeba je dopisać.
+    const [poczatek, koniec] = ip.split('::').map((czesc) => (czesc ? czesc.split(':') : []));
+    const zera = koniec ? Array(Math.max(0, 8 - poczatek.length - koniec.length)).fill('0') : [];
+    return [...poczatek, ...zera, ...(koniec ?? [])].slice(0, 4).join(':');
 }
 
 // Zapisuje próbę i sprawdza, czy z tego łącza nie było ich za dużo (hasło, formularze)

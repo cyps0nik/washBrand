@@ -63,6 +63,7 @@ function EdycjaProduktu({ produkt, onStan, onKomunikat, onBladApi }) {
     const [blad, setBlad] = useState('');
     const [trwa, setTrwa] = useState(''); // napis na przycisku w trakcie zapisu
     const [usuwanie, setUsuwanie] = useState(false);
+    const [wczytywane, setWczytywane] = useState(0); // ile wyborów zdjęć jest właśnie zmniejszanych
 
     const wykonaj = async (akcja, komunikat) => {
         setBlad('');
@@ -104,7 +105,7 @@ function EdycjaProduktu({ produkt, onStan, onKomunikat, onBladApi }) {
             <div className="bg-white rounded-2xl p-5 space-y-6">
                 <div>
                     <p className="font-semibold text-slate-900 mb-1.5">Zdjęcia</p>
-                    <ZdjeciaPanelu zdjecia={zdjecia} maks={MAKS_ZDJEC} onZmiana={setZdjecia} onBlad={setBlad} />
+                    <ZdjeciaPanelu zdjecia={zdjecia} maks={MAKS_ZDJEC} onZmiana={setZdjecia} onCzeka={(ile) => setWczytywane((n) => n + ile)} onBlad={setBlad} />
                 </div>
                 <Pole id="produkt-nazwa" etykieta="Nazwa">
                     <input id="produkt-nazwa" value={nazwa} onChange={(e) => setNazwa(e.target.value)} maxLength={120} placeholder="np. Impregnat do kostki 5 l" className={klasaPola} />
@@ -121,7 +122,9 @@ function EdycjaProduktu({ produkt, onStan, onKomunikat, onBladApi }) {
                 </div>
                 <Blad>{blad}</Blad>
                 <div className="flex flex-col sm:flex-row-reverse gap-3">
-                    <button type="submit" disabled={Boolean(trwa)} className={`${klasaPrzycisku.glowny} sm:flex-1`}>{trwa || (produkt ? 'Zapisz zmiany' : 'Dodaj produkt')}</button>
+                    <button type="submit" disabled={Boolean(trwa) || wczytywane > 0} className={`${klasaPrzycisku.glowny} sm:flex-1`}>
+                        {trwa || (wczytywane > 0 && 'Wczytuję zdjęcia…') || (produkt ? 'Zapisz zmiany' : 'Dodaj produkt')}
+                    </button>
                     {produkt && <button type="button" disabled={Boolean(trwa)} onClick={() => setUsuwanie(true)} className={klasaPrzycisku.usun}>Usuń produkt</button>}
                 </div>
             </div>

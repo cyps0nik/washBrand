@@ -13,6 +13,7 @@ const klasaEtykiety = 'block text-sm font-semibold text-gray-700 mb-1';
 // Okienko „Zapytaj o produkt": wymagany tylko telefon, reszta opcjonalna
 export default function PytanieOProdukt({ produkt, onZamknij }) {
     const okno = useRef(null);
+    const naTle = useRef(false); // czy naciśnięcie zaczęło się na tle, a nie w formularzu
     const poczatek = useRef(0); // pułapka czasowa na boty, tak jak w formularzu wyceny
     const [stan, akcja, trwa] = useActionState(
         (_poprzedni, formData) => wyslijZapytanie(formData, Date.now() - poczatek.current),
@@ -29,7 +30,8 @@ export default function PytanieOProdukt({ produkt, onZamknij }) {
         <dialog
             ref={okno}
             onClose={onZamknij}
-            onClick={(e) => e.target === okno.current && okno.current.close()}
+            onPointerDown={(e) => { naTle.current = e.target === okno.current; }}
+            onClick={(e) => naTle.current && e.target === okno.current && okno.current.close()}
             aria-labelledby="pytanie-tytul"
             className="m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] rounded-2xl bg-white p-0 shadow-xl backdrop:bg-slate-900/60"
         >

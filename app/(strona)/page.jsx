@@ -25,7 +25,7 @@ const jsonLd = {
     "image": `${adresStrony}${seo.obrazek}`,
     "telephone": firma.telefon,
     "email": firma.email,
-    "vatID": firma.nip,
+    "vatID": `PL${firma.nip.replace(/\D/g, '')}`,
     "address": {
         "@type": "PostalAddress",
         "streetAddress": firma.ulica,
