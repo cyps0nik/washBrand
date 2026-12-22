@@ -1,31 +1,30 @@
 import { firma, kontakt } from '../data/content';
+import Ikona from './Ikona';
+import { kontener } from './klasy';
 
 export default function Kontakt() {
     return (
-        <section id="kontakt" className="py-20 bg-blue-600 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto text-center text-white">
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">{kontakt.naglowek}</h2>
-                <p className="text-xl text-white mb-10">
-                    {kontakt.opis}
-                    {kontakt.dopisek && (
-                        <>
-                            <br className="hidden md:block" /> {kontakt.dopisek}
-                        </>
-                    )}
+        <section id="kontakt" className="py-16 lg:py-24 bg-woda text-white">
+            <div className={kontener}>
+                <h2 className="text-2xl sm:text-3xl font-semibold max-w-2xl">{kontakt.naglowek}</h2>
+                <p className="mt-3 text-lg max-w-prose">
+                    {kontakt.opis}{kontakt.dopisek && ` ${kontakt.dopisek}`}
                 </p>
 
-                <div className="flex flex-col sm:flex-row justify-center items-center gap-6">
+                <div className="mt-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-9">
                     <a
                         href={`tel:${firma.telefon.replace(/\s/g, '')}`}
-                        className="bg-white text-blue-700 hover:bg-gray-100 font-bold text-lg py-4 px-10 rounded-full shadow-lg transition-transform hover:-translate-y-1 w-full sm:w-auto"
+                        className="w-fit text-[clamp(1.75rem,9vw,5.5rem)] font-bold leading-none whitespace-nowrap underline decoration-white/40 decoration-4 underline-offset-[0.18em] hover:decoration-white focus-visible:outline-white"
                     >
-                        📞 {firma.telefon}
+                        {firma.telefon}
                     </a>
+
                     <a
                         href={`mailto:${firma.email}`}
-                        className="bg-blue-800 text-white hover:bg-blue-900 border border-blue-500 font-bold text-lg py-4 px-10 rounded-full shadow-lg transition-transform hover:-translate-y-1 w-full sm:w-auto"
+                        className="inline-flex items-center gap-2.5 w-fit min-h-12 px-6 py-3 rounded-lg font-semibold bg-white text-woda hover:bg-woda-jasna transition-colors focus-visible:outline-white"
                     >
-                        ✉️ {kontakt.przyciskEmail}
+                        <Ikona nazwa="koperta" />
+                        {kontakt.przyciskEmail}
                     </a>
                 </div>
             </div>

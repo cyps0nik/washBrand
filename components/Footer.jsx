@@ -5,36 +5,36 @@ export default function Footer() {
     const rok = new Date().getFullYear();
 
     return (
-        <footer className="bg-gray-900 text-white py-12 px-4 sm:px-6 lg:px-8">
+        <footer className="bg-grafit text-white py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div>
-                    <h3 className="text-xl font-bold mb-4">{firma.nazwa}</h3>
-                    <p className="text-gray-400">{stopka.opis}</p>
-                    <p className="text-gray-400 mt-4">
+                    <h2 className="text-lg font-semibold mb-3">{firma.nazwa}</h2>
+                    <p className="text-slate-300">{stopka.opis}</p>
+                    <p className="text-slate-300 mt-4">
                         {stopka.obszarNaglowek} {firma.obszar.join(', ')} i okolice do {firma.zasiegKm} km.
                     </p>
                 </div>
                 <div>
-                    <h3 className="text-xl font-bold mb-4">Kontakt</h3>
-                    <p className="text-gray-400">
+                    <h2 className="text-lg font-semibold mb-3">Kontakt</h2>
+                    <p className="text-slate-300">
                         Tel:{' '}
-                        <a href={`tel:${firma.telefon.replace(/\s/g, '')}`} className="text-white hover:text-blue-300 underline underline-offset-2 whitespace-nowrap">
+                        <a href={`tel:${firma.telefon.replace(/\s/g, '')}`} className="text-white hover:text-woda-jasna underline underline-offset-2 whitespace-nowrap">
                             {firma.telefon}
                         </a>
                     </p>
-                    <p className="text-gray-400">
+                    <p className="text-slate-300">
                         Email:{' '}
-                        <a href={`mailto:${firma.email}`} className="text-white hover:text-blue-300 underline underline-offset-2 break-all">
+                        <a href={`mailto:${firma.email}`} className="text-white hover:text-woda-jasna underline underline-offset-2 break-all">
                             {firma.email}
                         </a>
                     </p>
-                    <p className="text-gray-400">{firma.miasto}</p>
+                    <p className="text-slate-300">{firma.miasto}</p>
                     {firma.facebook && (
                         <a
                             href={firma.facebook}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 mt-4 text-blue-500 hover:text-blue-400 font-medium transition-colors"
+                            className="flex items-center gap-2 w-fit min-h-11 mt-3 text-white hover:text-woda-jasna font-medium transition-colors"
                         >
                             {/* Ikonka SVG Facebooka */}
                             <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -48,7 +48,7 @@ export default function Footer() {
                             href={firma.instagram}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 text-pink-500 hover:text-pink-400 font-medium transition-colors"
+                            className="flex items-center gap-2 w-fit min-h-11 text-white hover:text-woda-jasna font-medium transition-colors"
                         >
                             {/* Ikonka SVG Instagrama */}
                             <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -59,14 +59,14 @@ export default function Footer() {
                     )}
                 </div>
                 <div>
-                    <h3 className="text-xl font-bold mb-4">Informacje</h3>
-                    <p className="text-gray-400">NIP: {firma.nip}</p>
-                    <Link href="/polityka-prywatnosci" className="inline-block mt-2 text-gray-400 hover:text-white underline transition-colors">
+                    <h2 className="text-lg font-semibold mb-3">Informacje</h2>
+                    <p className="text-slate-300">NIP: {firma.nip}</p>
+                    <Link href="/polityka-prywatnosci" className="inline-block mt-2 text-slate-300 hover:text-white underline transition-colors">
                         {politykaPrywatnosci.tytul}
                     </Link>
                 </div>
             </div>
-            <div className="max-w-7xl mx-auto mt-8 pt-8 border-t border-gray-800 text-center text-gray-400">
+            <div className="max-w-7xl mx-auto mt-8 pt-8 border-t border-white/20 text-slate-300">
                 &copy; {rok} {firma.nazwa}. Wszelkie prawa zastrzeżone.
             </div>
         </footer>

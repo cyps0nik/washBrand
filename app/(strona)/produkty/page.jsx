@@ -1,32 +1,39 @@
-import { firma, produktySekcja } from '../../../data/content';
+import { firma, produktySekcja, seo } from '../../../data/content';
+import Ikona from '../../../components/Ikona';
 import ListaProduktow from '../../../components/ListaProduktow';
+import { kontener, przyciskGlowny } from '../../../components/klasy';
 
 // Produkty pochodzą z panelu. Dopóki nie ma żadnego widocznego, Worker zwraca tu 404.
 export const metadata = {
     title: 'Produkty',
     description: produktySekcja.opisSeo,
     alternates: { canonical: '/produkty' },
+    // Własny podgląd linku, bo właściciel może go udostępniać np. na Facebooku
+    openGraph: {
+        type: 'website',
+        locale: 'pl_PL',
+        siteName: firma.nazwa,
+        title: `${produktySekcja.naglowek} – ${firma.nazwa}`,
+        description: produktySekcja.opisSeo,
+        images: [{ url: seo.obrazek, alt: seo.tytul }],
+    },
 };
 
 export default function ProduktyPage() {
     return (
-        <div className="bg-slate-50 min-h-screen py-16 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-7xl mx-auto">
-                <div className="text-center mb-10">
-                    <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{produktySekcja.naglowek}</h1>
-                    <p className="text-xl text-gray-600 max-w-2xl mx-auto">{produktySekcja.opis}</p>
-                </div>
+        <div className="bg-kostka py-12 lg:py-16">
+            <div className={kontener}>
+                <h1 className="text-4xl lg:text-5xl font-bold text-grafit">{produktySekcja.naglowek}</h1>
+                <p className="mt-4 mb-10 text-lg sm:text-xl text-grafit-jasny max-w-2xl">{produktySekcja.opis}</p>
 
                 <ListaProduktow />
 
                 {/* Informacja o sposobie zamawiania */}
-                <div className="bg-blue-50 border border-blue-200 p-6 mt-12 rounded-xl max-w-3xl mx-auto text-center">
-                    <h2 className="text-lg font-bold text-blue-900 mb-2">{produktySekcja.jakZamawiac}</h2>
-                    <p className="text-blue-900 mb-4">{produktySekcja.jakZamawiacOpis}</p>
-                    <a
-                        href={`tel:${firma.telefon.replace(/\s/g, '')}`}
-                        className="inline-flex items-center justify-center bg-blue-600 text-white hover:bg-blue-700 font-bold py-3 px-6 rounded-lg shadow-sm transition-colors"
-                    >
+                <div className="mt-14 pt-8 border-t border-fuga max-w-2xl">
+                    <h2 className="text-2xl font-semibold text-grafit">{produktySekcja.jakZamawiac}</h2>
+                    <p className="mt-2 mb-5 text-lg text-grafit-jasny">{produktySekcja.jakZamawiacOpis}</p>
+                    <a href={`tel:${firma.telefon.replace(/\s/g, '')}`} className={przyciskGlowny}>
+                        <Ikona nazwa="telefon" />
                         {firma.telefon}
                     </a>
                 </div>

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { firma, strona404 } from '../data/content';
+import Ikona from '../components/Ikona';
 import UkladStrony from '../components/UkladStrony';
+import { kontener, przyciskCichy, przyciskGlowny } from '../components/klasy';
 
 export const metadata = {
     title: strona404.naglowek,
@@ -9,21 +11,15 @@ export const metadata = {
 export default function NotFound() {
     return (
         <UkladStrony>
-            <div className="bg-slate-50 py-20 px-4 sm:px-6 lg:px-8">
-                <div className="max-w-2xl mx-auto text-center">
-                    <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{strona404.naglowek}</h1>
-                    <p className="text-xl text-gray-600 mb-10">{strona404.opis}</p>
-                    <div className="flex flex-col sm:flex-row justify-center gap-4">
-                        <Link href="/" className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-all">
-                            {strona404.przycisk}
-                        </Link>
-                        <a
-                            href={`tel:${firma.telefon.replace(/\s/g, '')}`}
-                            className="bg-white hover:bg-gray-50 text-blue-600 border border-blue-600 font-bold py-3 px-8 rounded-lg shadow-sm transition-all"
-                        >
-                            📞 {firma.telefon}
-                        </a>
-                    </div>
+            <div className={`${kontener} py-20 lg:py-28`}>
+                <h1 className="text-4xl lg:text-5xl font-bold text-grafit">{strona404.naglowek}</h1>
+                <p className="mt-4 text-lg sm:text-xl text-grafit-jasny">{strona404.opis}</p>
+                <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                    <Link href="/" className={przyciskGlowny}>{strona404.przycisk}</Link>
+                    <a href={`tel:${firma.telefon.replace(/\s/g, '')}`} className={przyciskCichy}>
+                        <Ikona nazwa="telefon" />
+                        {firma.telefon}
+                    </a>
                 </div>
             </div>
         </UkladStrony>

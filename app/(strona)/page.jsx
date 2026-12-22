@@ -22,6 +22,7 @@ const jsonLd = {
     "name": firma.nazwa,
     "description": seo.opis,
     "url": adresStrony,
+    "logo": `${adresStrony}/android-chrome-512x512.png`,
     "image": `${adresStrony}${seo.obrazek}`,
     "telephone": firma.telefon,
     "email": firma.email,
@@ -56,9 +57,9 @@ export default function Home() {
             <Uslugi />
             <KalkulatorWyceny />
             <FormularzWyceny />
-            <DlaczegoMy />
-            <Film />
             <Galeria />
+            <Film />
+            <DlaczegoMy />
             <Opinie />
             <FAQ />
             <Kontakt />

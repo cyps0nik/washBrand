@@ -67,8 +67,9 @@ export const menu = [
 export const seo = {
     tytul: "Eco-Power Uniejów – mycie kostki, elewacji i paneli PV",
     opis: "Eco-Power: mycie kostki, elewacji i paneli fotowoltaicznych oraz sprzątanie wspólnot. Uniejów, Turek, Koło, Poddębice i okolice do 70 km. Bezpłatna wycena.",
-    // Obrazek przy udostępnianiu linku. TODO: podmienić na zdjęcie realizacji 1200×630 px, np. "/zdjecia/udostepnianie.jpg"
-    obrazek: "/android-chrome-512x512.png"
+    // Obrazek przy udostępnianiu linku (1200×630 px), na razie rysunek.
+    // TODO: podmienić na zdjęcie realizacji, np. "/zdjecia/udostepnianie.jpg"
+    obrazek: "/udostepnianie.jpg"
 };
 
 // Sekcja „Kontakt" na dole strony głównej
@@ -96,15 +97,16 @@ export const stopka = {
 
 // Pasek z przyciskami przyklejony do dołu ekranu (widoczny tylko na telefonach).
 export const pasekMobilny = {
+    opis: "Szybki kontakt",                  // nazwa paska dla czytników ekranu
     zadzwon: "Zadzwoń",
     wycena: "Bezpłatna wycena"
 };
 
 export const hero = {
-    naglowek: "Mycie elewacji, kostki brukowej i paneli fotowoltaicznych – Uniejów i okolice",
-    podtytul: "Przywracamy blask Twojej posesji. Działamy szybko, czysto i skutecznie na terenie Uniejowa i okolic.",
+    naglowek: "Mycie elewacji, kostki brukowej i paneli fotowoltaicznych w Uniejowie i okolicach",
+    podtytul: "Usuwamy mech, glony i zabrudzenia z podjazdów, ścian i paneli. Pracujemy przy domach i we wspólnotach mieszkaniowych.",
     przyciskGlosny: "Zadzwoń teraz",
-    przyciskCichy: "Zobacz usługi",
+    przyciskCichy: "Oblicz cenę",           // prowadzi do kalkulatora
     // Krótkie atuty pod przyciskami. Pisz tylko prawdę; zasięg trzymaj zgodny z firma.zasiegKm.
     atuty: ["Bezpłatna wycena", "Dojazd do 70 km", "Własny sprzęt"]
 };
@@ -119,6 +121,8 @@ export const hero = {
 //   zdjecia: [{ id: "z1", plik: "/zdjecia/podjazd-po.jpg", opis: "Czysty podjazd po myciu" }]
 // Zmieniając "adres", zmieniasz link do podstrony: same małe litery, cyfry i myślniki.
 //
+// Rysunek przy usłudze strona dobiera sama po "id" (components/Powierzchnia.jsx).
+//
 // Usługi z kalkulatora (kostka, elewacja, panele) mają cenę z panelu, dlatego nie ma jej tutaj.
 // Pole "cena" wpisuj tylko przy usłudze bez stawki, np. „wycena indywidualna".
 export const uslugi = [
@@ -126,7 +130,6 @@ export const uslugi = [
         id: "kostka",
         nazwa: "Mycie kostki brukowej",
         opis: "Usuwamy mech, glony i ciężkie zabrudzenia z chodników, podjazdów i placów.",
-        ikona: "🧹",
         // TODO: treść od właściciela. Puste pola nie pokazują się na stronie.
         podstrona: {
             adres: "mycie-kostki-brukowej",
@@ -145,7 +148,6 @@ export const uslugi = [
         id: "elewacja",
         nazwa: "Czyszczenie elewacji",
         opis: "Mycie ciśnieniowe i chemiczne elewacji budynków jedno i wielorodzinnych.",
-        ikona: "🏠",
         // TODO: treść od właściciela. Puste pola nie pokazują się na stronie.
         podstrona: {
             adres: "czyszczenie-elewacji",
@@ -164,7 +166,6 @@ export const uslugi = [
         id: "panele",
         nazwa: "Mycie paneli fotowoltaicznych",
         opis: "Bezpieczne mycie wodą demineralizowaną, co pozwala przywrócić maksymalną wydajność instalacji bez ryzyka smug i zarysowań.",
-        ikona: "💧",
         // TODO: treść od właściciela. Puste pola nie pokazują się na stronie.
         podstrona: {
             adres: "mycie-paneli-fotowoltaicznych",
@@ -184,7 +185,6 @@ export const uslugi = [
         nazwa: "Sprzątanie wspólnot mieszkaniowych",
         opis: "Regularne sprzątanie i utrzymanie czystości terenów wspólnot oraz części wspólnych.",
         cena: "wycena indywidualna",
-        ikona: "🏢",
         // TODO: treść od właściciela. Puste pola nie pokazują się na stronie.
         podstrona: {
             adres: "sprzatanie-wspolnot-mieszkaniowych",
@@ -217,7 +217,7 @@ export const podstronyUslugTeksty = {
 // Nagłówek sekcji usług
 export const uslugiSekcja = {
     naglowek: "Usługi Eco-Power w Uniejowie i okolicach",
-    opis: "Profesjonalne czyszczenie z wykorzystaniem najlepszego sprzętu"
+    opis: "Ceny są orientacyjne. Dokładną kwotę poznasz w bezpłatnej wycenie."
 };
 
 // Przyciski na kartach usług. „Wyceń" pokazuje się przy usługach, które mają suwak w kalkulatorze;
@@ -249,30 +249,31 @@ export const produktySekcja = {
     wyslij: "Wyślij pytanie"
 };
 
+// Sekcja „Dlaczego warto nas wybrać?"
+export const dlaczegoMySekcja = {
+    naglowek: "Dlaczego warto nas wybrać?"
+};
+
 export const dlaczegoMy = [
     {
         id: "szybko",
         tytul: "Szybki czas realizacji",
         opis: "Szanujemy Twój czas. Działamy sprawnie i terminowo, bez zbędnych opóźnień.",
-        ikona: "⚡",
     },
     {
         id: "sprzet",
         tytul: "Własny sprzęt",
         opis: "Korzystamy z profesjonalnych myjek ciśnieniowych i sprawdzonych środków czyszczących.",
-        ikona: "🛠️",
     },
     {
         id: "gwarancja",
         tytul: "Gwarancja jakości",
         opis: "Jesteśmy pewni naszych usług. Pozostawiamy po sobie absolutną czystość.",
-        ikona: "🛡️",
     },
     {
         id: "doswiadczenie",
         tytul: "Doświadczenie",
         opis: "Umyte tysiące metrów kwadratowych paneli fotowoltaicznych i elewacji. Wiemy, co robimy.",
-        ikona: "🎓",
     },
 ];
 
@@ -280,7 +281,14 @@ export const dlaczegoMy = [
 // bez nich sekcja się nie pokazuje.
 export const galeriaSekcja = {
     naglowek: "Nasze realizacje",
-    opis: "Najlepszym dowodem naszej skuteczności są efekty. Zobacz różnicę."
+    opis: "Najlepszym dowodem naszej skuteczności są efekty. Zobacz różnicę.",
+    przed: "Przed",                          // podpisy na zdjęciach
+    po: "Po"
+};
+
+// Częste pytania na stronie głównej
+export const faqSekcja = {
+    naglowek: "Często zadawane pytania"
 };
 
 export const faq = [
@@ -346,7 +354,6 @@ export const stawki = {
 
 // Teksty kalkulatora ceny (sekcja z suwakami). Ceny zmienia się w panelu (/admin).
 export const kalkulator = {
-    etykieta: "Szybka estymacja",
     naglowek: "Oblicz szacunkowy koszt usługi",
     opis: "Przesuń suwaki, aby poznać orientacyjną cenę czyszczenia Twojej posesji.",
     vatProcent: 23,                          // stawka VAT doliczana do cen netto ze `stawki`
@@ -391,6 +398,7 @@ export const formularz = {
     sukcesNaglowek: "Dziękujemy za kontakt!",
     sukcesOpis: "Otrzymaliśmy Twoje zapytanie. Oddzwonimy w ciągu 2 godzin.",
     sukcesPilne: "Pilne? Zadzwoń:",
+    kolejne: "Wyślij kolejne zapytanie",
     klauzulaRodo: "Administratorem Twoich danych jest Eco-Power. Podane dane wykorzystamy tylko do odpowiedzi na zapytanie i kontaktu w tej sprawie. Szczegóły i Twoje prawa:",
     linkPolityka: "polityka prywatności",
     bladBrakDanych: "Podaj numer telefonu, żebyśmy mogli oddzwonić.",

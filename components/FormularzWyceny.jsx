@@ -4,9 +4,59 @@ import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { firma, formularz } from '../data/content';
 import { limityFormularza } from '../lib/limityFormularza';
+import { bezSierotek } from '../lib/tekst';
 import { wyslijZapytanie } from '../lib/wyslijZapytanie';
+import Ikona from './Ikona';
+import { etykieta, kontener, link, naglowek, pole, przyciskCichy, przyciskGlowny } from './klasy';
 
+// Po wysłaniu można zacząć od nowa: zmiana `proba.numer` tworzy pusty formularz z nową pułapką czasową
 export default function FormularzWyceny() {
+    // Metraż trzymamy tutaj, bo może go wpisać kalkulator (zdarzenie „kalkulator:metraz")
+    const [metraz, setMetraz] = useState('');
+    const [proba, setProba] = useState({ numer: 0, fokus: false });
+    const wyslane = useRef(false);
+
+    const odNowa = (fokus) => {
+        wyslane.current = false;
+        setProba(({ numer }) => ({ numer: numer + 1, fokus }));
+    };
+
+    useEffect(() => {
+        const odbierz = (e) => {
+            setMetraz(e.detail);
+            // Klient wycenia coś jeszcze: zamiast podziękowania znów pokazujemy formularz
+            if (wyslane.current) odNowa(false);
+        };
+        window.addEventListener('kalkulator:metraz', odbierz);
+        return () => window.removeEventListener('kalkulator:metraz', odbierz);
+    }, []);
+
+    return (
+        <section id="formularz" className="py-16 lg:py-20 bg-white">
+            <div className={`${kontener} grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16`}>
+                <div>
+                    <h2 className={naglowek}>{formularz.naglowek}</h2>
+                    <p className="mt-3 text-lg text-grafit-jasny">{bezSierotek(formularz.opis)}</p>
+                    {/* Na telefonach numer jest na dolnym pasku */}
+                    <p className="hidden lg:block mt-8 text-grafit-jasny">
+                        {formularz.sukcesPilne}
+                        <a href={`tel:${firma.telefon.replace(/\s/g, '')}`} className={`block w-fit text-2xl font-semibold ${link}`}>{firma.telefon}</a>
+                    </p>
+                </div>
+                <Formularz
+                    key={proba.numer}
+                    fokus={proba.fokus}
+                    metraz={metraz}
+                    setMetraz={setMetraz}
+                    onWyslano={() => { wyslane.current = true; }}
+                    onKolejne={() => { setMetraz(''); odNowa(true); }}
+                />
+            </div>
+        </section>
+    );
+}
+
+function Formularz({ fokus, metraz, setMetraz, onWyslano, onKolejne }) {
     // Pułapka czasowa: Worker odrzuca zgłoszenia wysłane w pierwszych sekundach po wczytaniu formularza
     const poczatek = useRef(0);
     useEffect(() => {
@@ -14,11 +64,13 @@ export default function FormularzWyceny() {
     }, []);
 
     const [state, formAction, isPending] = useActionState(
-        (_poprzedni, formData) => wyslijZapytanie(formData, Date.now() - poczatek.current),
+        async (_poprzedni, formData) => {
+            const wynik = await wyslijZapytanie(formData, Date.now() - poczatek.current);
+            if (wynik.success) onWyslano();
+            return wynik;
+        },
         { success: false, error: null }
     );
-    // Metraż jest sterowany przez stan, bo może go wpisać kalkulator (zdarzenie „kalkulator:metraz")
-    const [metraz, setMetraz] = useState('');
     const wartosci = state.wartosci || {};
     const bladTelefonu = state.pole === 'telefon';
     const wynikRef = useRef(null);
@@ -34,149 +86,133 @@ export default function FormularzWyceny() {
     }, [state, bladTelefonu]);
 
     useEffect(() => {
-        const odbierz = (e) => setMetraz(e.detail);
-        window.addEventListener('kalkulator:metraz', odbierz);
-        return () => window.removeEventListener('kalkulator:metraz', odbierz);
-    }, []);
+        if (fokus) telefonRef.current?.focus();
+    }, [fokus]);
+
+    if (state.success) {
+        return (
+            <div ref={wynikRef} tabIndex={-1} role="status" className="p-6 sm:p-8 self-start bg-kostka rounded-xl outline-none">
+                <h3 className="flex items-center gap-2.5 text-2xl font-semibold text-grafit">
+                    <Ikona nazwa="ptaszek" grubosc={3} className="w-7 h-7 text-lisc-ciemny" />
+                    {formularz.sukcesNaglowek}
+                </h3>
+                <p className="mt-2 text-lg text-grafit-jasny">{formularz.sukcesOpis}</p>
+                <p className="mt-6 font-medium text-grafit">{formularz.sukcesPilne}</p>
+                <div className="mt-2 flex flex-col sm:flex-row gap-3">
+                    <a href={`tel:${firma.telefon.replace(/\s/g, '')}`} className={przyciskGlowny}>
+                        <Ikona nazwa="telefon" />
+                        {firma.telefon}
+                    </a>
+                    <button type="button" onClick={onKolejne} className={przyciskCichy}>{formularz.kolejne}</button>
+                </div>
+            </div>
+        );
+    }
 
     return (
-        <section id="formularz" className="py-16 bg-slate-50 px-4 sm:px-6 lg:px-8 border-t border-slate-200">
-            <div className="max-w-3xl mx-auto bg-white rounded-2xl p-6 sm:p-10 shadow-sm border border-slate-200">
-                <div className="text-center mb-8">
-                    <h2 className="text-3xl font-extrabold text-gray-900">{formularz.naglowek}</h2>
-                    <p className="text-gray-600 mt-2">{formularz.opis}</p>
-                </div>
-
-                {state.success ? (
-                    <div ref={wynikRef} tabIndex={-1} role="status" className="p-6 bg-green-50 border border-green-200 rounded-xl text-center text-green-800 outline-none">
-                        <span className="text-3xl block mb-2">✅</span>
-                        <h3 className="font-bold text-lg">{formularz.sukcesNaglowek}</h3>
-                        <p>{formularz.sukcesOpis}</p>
-                        <p className="mt-5 font-semibold">{formularz.sukcesPilne}</p>
-                        <a
-                            href={`tel:${firma.telefon.replace(/\s/g, '')}`}
-                            className="inline-block mt-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-colors"
-                        >
-                            📞 {firma.telefon}
+        <form action={formAction} className="space-y-5">
+            {state.error && (
+                <div ref={wynikRef} id="wycena-blad" tabIndex={-1} role="alert" className="p-4 bg-red-50 text-red-800 rounded-lg border border-red-300 outline-none">
+                    {state.error}
+                    {state.zadzwon && (
+                        <a href={`tel:${firma.telefon.replace(/\s/g, '')}`} className={`${przyciskGlowny} w-full mt-3`}>
+                            <Ikona nazwa="telefon" />
+                            {firma.telefon}
                         </a>
-                    </div>
-                ) : (
-                    <form action={formAction} className="space-y-4">
-                        {state.error && (
-                            <div ref={wynikRef} id="wycena-blad" tabIndex={-1} role="alert" className="p-4 bg-red-50 text-red-700 rounded-lg text-sm border border-red-200 outline-none">
-                                {state.error}
-                                {state.zadzwon && (
-                                    <a
-                                        href={`tel:${firma.telefon.replace(/\s/g, '')}`}
-                                        className="block mt-3 bg-blue-600 hover:bg-blue-700 text-white text-base font-bold py-3 px-6 rounded-xl text-center shadow-md transition-colors"
-                                    >
-                                        📞 {firma.telefon}
-                                    </a>
-                                )}
-                            </div>
-                        )}
+                    )}
+                </div>
+            )}
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label htmlFor="wycena-imie" className="block text-sm font-semibold text-gray-700 mb-1">{formularz.poleImie}</label>
-                                <input
-                                    type="text"
-                                    id="wycena-imie"
-                                    name="imie"
-                                    maxLength={limityFormularza.imie}
-                                    defaultValue={wartosci.imie}
-                                    autoComplete="name"
-                                    placeholder={formularz.przykladImie}
-                                    className="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="wycena-telefon" className="block text-sm font-semibold text-gray-700 mb-1">{formularz.poleTelefon}</label>
-                                <input
-                                    required
-                                    ref={telefonRef}
-                                    aria-invalid={bladTelefonu || undefined}
-                                    aria-describedby={bladTelefonu ? 'wycena-blad' : undefined}
-                                    type="tel"
-                                    id="wycena-telefon"
-                                    name="telefon"
-                                    maxLength={limityFormularza.telefon}
-                                    inputMode="tel"
-                                    defaultValue={wartosci.telefon}
-                                    autoComplete="tel"
-                                    placeholder={formularz.przykladTelefon}
-                                    className="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label htmlFor="wycena-miejscowosc" className="block text-sm font-semibold text-gray-700 mb-1">{formularz.poleMiejscowosc} (do {firma.zasiegKm} km)</label>
-                                <input
-                                    type="text"
-                                    id="wycena-miejscowosc"
-                                    name="miejscowosc"
-                                    maxLength={limityFormularza.miejscowosc}
-                                    defaultValue={wartosci.miejscowosc}
-                                    placeholder={formularz.przykladMiejscowosc}
-                                    className="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="wycena-metraz" className="block text-sm font-semibold text-gray-700 mb-1">{formularz.poleMetraz}</label>
-                                <input
-                                    type="text"
-                                    id="wycena-metraz"
-                                    name="metraz"
-                                    maxLength={limityFormularza.metraz}
-                                    value={metraz}
-                                    onChange={(e) => setMetraz(e.target.value)}
-                                    placeholder={formularz.przykladMetraz}
-                                    className="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label htmlFor="wycena-opis" className="block text-sm font-semibold text-gray-700 mb-1">{formularz.poleOpis}</label>
-                            <textarea
-                                id="wycena-opis"
-                                name="opis"
-                                maxLength={limityFormularza.opis}
-                                defaultValue={wartosci.opis}
-                                rows="3"
-                                placeholder={formularz.przykladOpis}
-                                className="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                            ></textarea>
-                        </div>
-
-                        {/* Pułapka na boty – ukryta przed ludźmi i czytnikami ekranu */}
-                        <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
-                            <label>
-                                Nie wypełniaj tego pola
-                                <input type="text" name="strona_www" tabIndex={-1} autoComplete="off" />
-                            </label>
-                        </div>
-
-                        <button
-                            type="submit"
-                            disabled={isPending}
-                            className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-bold rounded-xl shadow-md transition-colors"
-                        >
-                            {isPending ? formularz.przyciskWysylanie : formularz.przycisk}
-                        </button>
-
-                        {/* Klauzula informacyjna RODO */}
-                        <p className="text-xs text-gray-500 leading-relaxed">
-                            {formularz.klauzulaRodo}{' '}
-                            <Link href="/polityka-prywatnosci" className="text-blue-700 underline">
-                                {formularz.linkPolityka}
-                            </Link>.
-                        </p>
-                    </form>
-                )}
+            <div className="grid sm:grid-cols-2 gap-5">
+                <div>
+                    <label htmlFor="wycena-telefon" className={etykieta}>{formularz.poleTelefon}</label>
+                    <input
+                        required
+                        ref={telefonRef}
+                        aria-invalid={bladTelefonu || undefined}
+                        aria-describedby={bladTelefonu ? 'wycena-blad' : undefined}
+                        type="tel"
+                        id="wycena-telefon"
+                        name="telefon"
+                        maxLength={limityFormularza.telefon}
+                        inputMode="tel"
+                        defaultValue={wartosci.telefon}
+                        autoComplete="tel"
+                        placeholder={formularz.przykladTelefon}
+                        className={pole}
+                    />
+                </div>
+                <div>
+                    <label htmlFor="wycena-imie" className={etykieta}>{formularz.poleImie}</label>
+                    <input
+                        type="text"
+                        id="wycena-imie"
+                        name="imie"
+                        maxLength={limityFormularza.imie}
+                        defaultValue={wartosci.imie}
+                        autoComplete="name"
+                        placeholder={formularz.przykladImie}
+                        className={pole}
+                    />
+                </div>
+                <div>
+                    <label htmlFor="wycena-miejscowosc" className={etykieta}>{formularz.poleMiejscowosc} (do {firma.zasiegKm} km)</label>
+                    <input
+                        type="text"
+                        id="wycena-miejscowosc"
+                        name="miejscowosc"
+                        maxLength={limityFormularza.miejscowosc}
+                        defaultValue={wartosci.miejscowosc}
+                        autoComplete="address-level2"
+                        placeholder={formularz.przykladMiejscowosc}
+                        className={pole}
+                    />
+                </div>
+                <div>
+                    <label htmlFor="wycena-metraz" className={etykieta}>{formularz.poleMetraz}</label>
+                    <input
+                        type="text"
+                        id="wycena-metraz"
+                        name="metraz"
+                        maxLength={limityFormularza.metraz}
+                        value={metraz}
+                        onChange={(e) => setMetraz(e.target.value)}
+                        placeholder={formularz.przykladMetraz}
+                        className={pole}
+                    />
+                </div>
             </div>
-        </section>
+
+            <div>
+                <label htmlFor="wycena-opis" className={etykieta}>{formularz.poleOpis}</label>
+                <textarea
+                    id="wycena-opis"
+                    name="opis"
+                    maxLength={limityFormularza.opis}
+                    defaultValue={wartosci.opis}
+                    rows="3"
+                    placeholder={formularz.przykladOpis}
+                    className={pole}
+                ></textarea>
+            </div>
+
+            {/* Pułapka na boty – ukryta przed ludźmi i czytnikami ekranu */}
+            <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+                <label>
+                    Nie wypełniaj tego pola
+                    <input type="text" name="strona_www" tabIndex={-1} autoComplete="off" />
+                </label>
+            </div>
+
+            <button type="submit" disabled={isPending} className={`${przyciskGlowny} w-full sm:w-auto sm:px-10`}>
+                {isPending ? formularz.przyciskWysylanie : formularz.przycisk}
+            </button>
+
+            {/* Klauzula informacyjna RODO */}
+            <p className="text-sm text-grafit-jasny leading-relaxed max-w-prose">
+                {formularz.klauzulaRodo}{' '}
+                <Link href="/polityka-prywatnosci" className={link}>{formularz.linkPolityka}</Link>.
+            </p>
+        </form>
     );
 }

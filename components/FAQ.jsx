@@ -1,4 +1,6 @@
-import { faq } from '../data/content';
+import { faq, faqSekcja } from '../data/content';
+import Ikona from './Ikona';
+import { kontener, naglowek } from './klasy';
 
 // Dane dla Google (FAQPage) – pytania mogą pojawić się bezpośrednio w wynikach wyszukiwania
 const faqJsonLd = {
@@ -13,28 +15,21 @@ const faqJsonLd = {
 
 export default function FAQ() {
     return (
-        <section id="faq" className="py-16 bg-slate-50 px-4 sm:px-6 lg:px-8">
+        <section id="faq" className="py-16 lg:py-20 bg-kostka">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
             />
-            <div className="max-w-3xl mx-auto">
-                <h2 className="text-3xl font-bold text-center text-gray-900 mb-8">Często zadawane pytania</h2>
-                <div className="space-y-4">
+            <div className={`${kontener} grid gap-8 lg:grid-cols-[1fr_2fr]`}>
+                <h2 className={naglowek}>{faqSekcja.naglowek}</h2>
+                <div className="divide-y divide-fuga border-y border-fuga">
                     {faq.map((element) => (
-                        <details key={element.id} className="group bg-white rounded-lg shadow-sm border border-slate-200">
-                            <summary className="flex justify-between items-center font-medium cursor-pointer list-none p-6 text-gray-900">
-                                <span>{element.pytanie}</span>
-                                <span className="transition-transform group-open:rotate-180">
-                  {/* Prosta ikonka strzałki w dół budowana z użyciem SVG */}
-                                    <svg fill="none" height="24" width="24" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"></path>
-                  </svg>
-                </span>
+                        <details key={element.id} className="group">
+                            <summary className="flex justify-between items-center gap-4 py-5 text-lg font-medium cursor-pointer list-none [&::-webkit-details-marker]:hidden text-grafit hover:text-woda">
+                                {element.pytanie}
+                                <Ikona nazwa="strzalka" className="w-6 h-6 text-woda transition-transform group-open:rotate-180" />
                             </summary>
-                            <div className="px-6 pb-6 text-gray-600">
-                                {element.odpowiedz}
-                            </div>
+                            <p className="pb-6 pr-10 text-grafit-jasny max-w-prose">{element.odpowiedz}</p>
                         </details>
                     ))}
                 </div>

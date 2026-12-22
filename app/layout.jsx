@@ -1,14 +1,14 @@
 import { analityka, firma, seo } from '../data/content';
 import { adresStrony } from '../lib/adresStrony';
-import { Inter } from 'next/font/google';
+import { Rubik } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 
 // Czcionka z polskimi znakami (latin-ext), wczytywana lokalnie przez Next.js – bez skoków układu
-const inter = Inter({
+const rubik = Rubik({
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
-  variable: '--font-inter',
+  variable: '--font-rubik',
 });
 
 export const metadata = {
@@ -25,8 +25,9 @@ export const metadata = {
     siteName: firma.nazwa,
     title: seo.tytul,
     description: seo.opis,
-    images: [{ url: seo.obrazek, alt: firma.nazwa }],
+    images: [{ url: seo.obrazek, alt: seo.tytul }],
   },
+  twitter: { card: 'summary_large_image' },
     icons: {
         icon: [
             { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
@@ -40,8 +41,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-      <html lang="pl" className={`${inter.variable} scroll-smooth scroll-pt-20`} data-scroll-behavior="smooth">
-      <body className="font-sans bg-white text-gray-900 antialiased flex flex-col min-h-screen">
+      <html lang="pl" className={`${rubik.variable} scroll-smooth scroll-pt-20`} data-scroll-behavior="smooth">
+      <body className="font-sans bg-white text-grafit antialiased flex flex-col min-h-screen">
       {children}
       {/* Skrypt ręczny tylko z tokenem; przy automatycznej konfiguracji Cloudflare wstawia go sam */}
       {analityka.wlaczona && analityka.token && (

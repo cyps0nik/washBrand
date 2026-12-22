@@ -26,8 +26,9 @@ Właściciel firmy **nie programuje**. Produkty, zdjęcia przed/po, ceny usług 
 
 - **Next.js 16.5.3**, App Router (`app/`), **React 19.2**, JavaScript/JSX bez TypeScriptu.
 - **Tailwind CSS v4** (`@import "tailwindcss"` w `app/globals.css`, plugin `@tailwindcss/postcss`).
-- Czcionka **Inter** przez `next/font/google` (`latin` + `latin-ext`) w `app/layout.jsx`, podpięta jako `--font-sans`.
-  Strona ma tylko jasny motyw (bez trybu ciemnego).
+- Czcionka **Rubik** przez `next/font/google` (`latin` + `latin-ext`) w `app/layout.jsx`, podpięta jako `--font-sans`.
+  Strona ma tylko jasny motyw (bez trybu ciemnego). Kolory z logo mają polskie nazwy w `@theme` w `globals.css`
+  (`woda`, `lisc`, `grafit`, `kostka`, `fuga`); panel `/admin` używa zwykłych kolorów Tailwinda.
   Brak `tailwind.config.js`; ustawienia idą przez `@theme` w CSS. Nie dodawaj konfiguracji w stylu v3.
 - ESLint 9 flat config (`eslint-config-next/core-web-vitals`).
 - Hosting: **Cloudflare Workers (darmowy plan)**, eksport statyczny Next.js (`output: 'export'`, folder `out/`)
@@ -54,7 +55,7 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 
 | Ścieżka | Rola |
 |---|---|
-| `data/content.js` | **Cała treść**: firma, dostepnosc, widocznosc, analityka, menu, seo, kontakt, strona404, stopka, pasekMobilny, hero, uslugi, podstronyUslugTeksty, uslugiSekcja, uslugiPrzyciski, produktySekcja, dlaczegoMy, galeriaSekcja, faq, zaufaliNam, film, opinie, opinieSekcja, stawki, kalkulator, formularz, politykaPrywatnosci |
+| `data/content.js` | **Cała treść**: firma, dostepnosc, widocznosc, analityka, menu, seo, kontakt, strona404, stopka, pasekMobilny, hero, uslugi, podstronyUslugTeksty, uslugiSekcja, uslugiPrzyciski, produktySekcja, dlaczegoMySekcja, dlaczegoMy, galeriaSekcja, faqSekcja, faq, zaufaliNam, film, opinie, opinieSekcja, stawki, kalkulator, formularz, politykaPrywatnosci |
 | `app/layout.jsx` | Wspólny szkielet HTML i `metadata` (metadataBase, szablon tytułu, opis, Open Graph, ikony, manifest – z `seo` i `firma`) |
 | `app/sitemap.js`, `app/robots.js` | Mapa strony (bez wyłączonych podstron) i robots.txt |
 | `app/not-found.jsx` | Polska strona 404 (`strona404`); w eksporcie to `out/404.html` |
@@ -62,10 +63,13 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 | `lib/limityFormularza.js` | Limity długości pól, wspólne dla formularzy i Workera |
 | `lib/daneStrony.js` | Hook `useDaneStrony()`: produkty, galeria i stawki z panelu dla komponentów strony |
 | `lib/cena.js` | Ceny w groszach: odczyt, zapis słowny, VAT i napis na karcie usługi (wspólne dla strony i Workera) |
+| `lib/tekst.js` | `bezSierotek()`: jednoliterowe słowa nie zostają na końcu wiersza |
+| `components/klasy.js` | Wspólny wygląd przycisków, pól i nagłówków strony (panel ma własny w `components/admin/wspolne.jsx`) |
+| `components/Podjazd.jsx`, `WzorKostki.jsx`, `Powierzchnia.jsx`, `Ikona.jsx` | Rysunki SVG: podjazd w trakcie mycia w hero, powierzchnia przy każdej usłudze (dobierana po `id`), ikony. Bez emoji |
 | `lib/apiPanelu.js`, `lib/zdjecia.js` | Tylko panel: połączenie z API i zmniejszanie zdjęć w przeglądarce (JPG do 1400 px, bez GPS) |
 | `app/admin/`, `components/admin/` | Panel właściciela (client). Ekran jest w adresie, np. `#produkty/nowy`, żeby działał przycisk „wstecz”. Napisy panelu są w komponentach |
 | `migrations/` | Tabele bazy D1. Nigdy nie zmieniaj istniejącego pliku, dodawaj kolejny (`0002_…sql`) |
-| `app/(strona)/page.jsx` | Strona główna: Hero, Uslugi, KalkulatorWyceny, FormularzWyceny, DlaczegoMy, Film, Galeria, Opinie, FAQ, Kontakt; JSON-LD firmy (`HomeAndConstructionBusiness`, podtyp `LocalBusiness`) |
+| `app/(strona)/page.jsx` | Strona główna: Hero, Uslugi, KalkulatorWyceny, FormularzWyceny, Galeria, Film, DlaczegoMy, Opinie, FAQ, Kontakt; JSON-LD firmy (`HomeAndConstructionBusiness`, podtyp `LocalBusiness`) |
 | `worker/` | Worker: formularze (`POST /api/wycena`), API panelu (`/api/panel/*`), zdjęcia (`/media/*`) i dane wstawiane do stron. Do logów nie trafiają dane klienta |
 | `wrangler.jsonc`, `.node-version` | Konfiguracja Cloudflare (pliki z `out/`, trasy Workera, baza, magazyn zdjęć, codzienne sprzątanie) i wersja Node do builda |
 | `app/(strona)/produkty/page.jsx` | Podstrona `/produkty`; produkty z panelu, teksty z `produktySekcja` |
@@ -73,7 +77,7 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 | `app/(strona)/uslugi/[adres]/page.uslugi.jsx` | Podstrony usług (dane: `podstrona` w `uslugi`, napisy: `podstronyUslugTeksty`) – **wyłączone**; plik budowany tylko, gdy włączona jest choć jedna |
 | `lib/podstronyUslug.js` | Lista włączonych podstron usług (włącznik w `widocznosc.podstronyUslug` i niepusty `wstep`) |
 | `app/(strona)/polityka-prywatnosci/page.jsx` | Podstrona `/polityka-prywatnosci` (dane: `politykaPrywatnosci` + administrator z `firma`; akapity o statystykach zależne od `analityka.wlaczona`); link w stopce i pod formularzem |
-| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, przycisk „Zadzwoń" także na mobile), PasekMobilny (przyklejony do dołu, tylko telefony), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ListaProduktow + ZdjeciaProduktu + PytanieOProdukt (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
+| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, numer telefonu na komputerach, poniżej `lg` menu rozwijane), PasekMobilny (przyklejony do dołu, telefony i tablety: „Zadzwoń" i wycena), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ListaProduktow + ZdjeciaProduktu + PytanieOProdukt (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
 | `public/` | Ikony/favicony i `site.webmanifest`; zdjęcia strony w `public/zdjecia/` |
 | `scripts/zmniejsz-zdjecia.mjs` | Przygotowanie zdjęć (`npm run zdjecia`) |
 | `docs/START.md` | Lista na dzień startu, wiadomości do właściciela (zdjęcia, opisy usług), włączanie podstron |
@@ -154,7 +158,8 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - Brak domeny: `firma.adresStrony` jest puste (`TODO`), więc canonical/OG/sitemap wskazują `localhost`.
   Domenę wpisz dopiero po potwierdzeniu zakupu. Budżet: najwyżej 50 zł/mies. na wszystko.
 - Bez Profilu Firmy w Google (decyzja właściciela): widoczność opiera się na samej stronie i Search Console.
-- Obrazek Open Graph to tymczasowo ikona 512×512 (`seo.obrazek`, `TODO`: zdjęcie 1200×630).
+- Obrazek Open Graph to tymczasowo rysunek z logo (`public/udostepnianie.jpg`, `TODO`: zdjęcie realizacji 1200×630).
+  Numer telefonu jest na nim wpisany na stałe, więc po zmianie `firma.telefon` trzeba go podmienić.
 - `README.md` to opis projektu po angielsku (portfolio); osobnej instrukcji dla właściciela nie robimy.
   Brakuje w nim linku do działającej strony i zrzutów ekranu (`docs/desktop.png`, `docs/mobile.png`).
 - JSON-LD (w `app/(strona)/page.jsx`) bierze wszystko z `content.js` (adres, `obszar`, usługi, social media).
@@ -174,12 +179,12 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
   cookies lub narzędzia trzeba w niej opisać. Film z YouTube i Web Analytics są opisane; Cloudflare podaje, że
   statystyki nie używają cookies, a IP odrzuca przy zbieraniu. Skrypt ręczny wymaga `analityka.token`.
 - Sekcja opinii jest gotowa, ale niewidoczna, dopóki `opinie` jest puste (brak prawdziwych opinii).
-- Lighthouse lokalnie (mobile, 3 przebiegi, listopad 2026): `/` wynik 77–84, dostępność 100, BP 100, SEO 100.
+- Lighthouse lokalnie (mobile, 2 przebiegi, grudzień 2026): `/` wynik 80 i 89, dostępność 100, BP 100, SEO 100.
   Porównuj wyniki tylko z tego samego dnia i maszyny. Wydajność na hostingu sprawdź po wdrożeniu.
 
 ## Plan prac
 
-- [x] Sticky przycisk „Zadzwoń" (jest w Navbarze, także na mobile)
+- [x] Sticky przycisk „Zadzwoń" (na komputerach w Navbarze, na telefonach i tabletach na dolnym pasku)
 - [x] Galeria przed/po (obok siebie), FAQ, Kontakt, „Dlaczego my"
 - [x] Panel właściciela `/admin`: produkty, zdjęcia przed/po, ceny usług, zapytania
 - [ ] Naprawa wszystkich `TODO` w danych; zdjęcia i produkty dodaje właściciel w panelu
@@ -196,6 +201,7 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - [x] Ukrycie `/wspolpraca` (włącznik `widocznosc`, prawdziwe 404), siatka usług 2×2 / 4, manifest, teksty Footer/Kontakt w `content.js`
 - [x] Migracja na Cloudflare (eksport statyczny + Worker), walidacja i pułapki w Workerze, dostępność, polska 404, `next/image`
 - [x] Film z YouTube po kliknięciu (`film`), panele za sztukę w kalkulatorze, lokalne SEO w tytule i nagłówkach
+- [x] Nowy wygląd (grudzień 2026): kolory i logo firmy, hero z myjką na kostce, usługi jako cennik, formularz z telefonem na początku
 - [ ] Start według `docs/START.md`: domena, Email Routing, wdrożenie, zdjęcia, film, test formularza
 - [x] Polityka prywatności i klauzula RODO pod formularzem (do uzupełnienia `TODO`)
 - [ ] Po starcie: Google Search Console (`docs/START.md`; to nie Profil Firmy)
@@ -212,3 +218,11 @@ Odrzucone: suwak przed/po i zdjęcie w formularzu (zamiast tego dopisek o wysła
 - Edycja `content.js` przez laika nadal jest bezpieczna.
 - Zmiany w panelu lub Workerze sprawdzone przez `npm run preview`.
 - Zaktualizuj „Znane problemy" i „Plan prac", jeśli coś domknąłeś.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

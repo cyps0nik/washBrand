@@ -1,9 +1,12 @@
 "use client";
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { firma, menu, widocznosc } from '../data/content';
 import { useDaneStrony } from '../lib/daneStrony';
+import Ikona from './Ikona';
+import { przyciskGlowny } from './klasy';
 
 export default function Navbar() {
     // „Produkty" są w menu, gdy w panelu jest widoczny produkt, reszta według `widocznosc`
@@ -36,68 +39,52 @@ export default function Navbar() {
     }, [isMenuOpen]);
 
     return (
-        <nav ref={navRef} className="bg-white shadow-md sticky top-0 z-50">
+        <nav ref={navRef} aria-label="Menu główne" className="bg-white border-b border-fuga sticky top-0 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center h-16">
 
                     {/* Logo */}
                     <div className="flex-shrink-0 flex items-center">
-                        <Link href="/" onClick={closeMenu} className="inline-flex items-center min-h-11 font-bold text-xl text-blue-700">
+                        <Link href="/" onClick={closeMenu} className="inline-flex items-center gap-2.5 min-h-11 font-bold text-xl text-grafit">
+                            <Image src="/logo.webp" alt="" width={44} height={44} priority />
                             {firma.nazwa}
                         </Link>
                     </div>
 
-                    {/* Menu na duże ekrany (komputery) */}
-                    <div className="hidden md:flex gap-2 lg:gap-6 items-center">
+                    {/* Menu na komputerach */}
+                    <div className="hidden lg:flex gap-6 items-center">
                         {pozycjeMenu.map((pozycja) => (
-                            <Link key={pozycja.id} href={pozycja.link} className="text-gray-700 hover:text-blue-600 px-2 py-2 font-medium transition-colors">
+                            <Link key={pozycja.id} href={pozycja.link} className="text-grafit hover:text-woda px-2 py-2 font-medium transition-colors">
                                 {pozycja.nazwa}
                             </Link>
                         ))}
-                        <a
-                            href={`tel:${firma.telefon.replace(/\s/g, '')}`}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-bold transition-colors shadow-sm"
-                        >
-                            Zadzwoń
+                        <a href={`tel:${firma.telefon.replace(/\s/g, '')}`} className={`${przyciskGlowny} !min-h-11 !px-4 !py-2 whitespace-nowrap`}>
+                            <Ikona nazwa="telefon" />
+                            {firma.telefon}
                         </a>
                     </div>
 
-                    {/* Przyciski na małe ekrany (telefony) */}
-                    <div className="flex items-center gap-3 md:hidden">
-                        <a
-                            href={`tel:${firma.telefon.replace(/\s/g, '')}`}
-                            className="inline-flex items-center min-h-11 bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-md font-bold text-sm shadow-sm transition-colors"
-                        >
-                            Zadzwoń
-                        </a>
-                        {/* Przycisk "Hamburger" do otwierania menu */}
-                        <button
-                            type="button"
-                            onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            aria-label={isMenuOpen ? 'Zamknij menu' : 'Otwórz menu'}
-                            aria-expanded={isMenuOpen}
-                            aria-controls="menu-mobilne"
-                            className="text-gray-600 hover:text-gray-900 p-2 rounded-md"
-                        >
-                            <svg aria-hidden="true" className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                {isMenuOpen ? (
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                ) : (
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                                )}
-                            </svg>
-                        </button>
-                    </div>
+                    {/* Menu na telefonach i tabletach. Przycisk „Zadzwoń" jest tam na dolnym pasku (PasekMobilny) */}
+                    <button
+                        type="button"
+                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        aria-label={isMenuOpen ? 'Zamknij menu' : 'Otwórz menu'}
+                        aria-expanded={isMenuOpen}
+                        aria-controls="menu-mobilne"
+                        className="lg:hidden w-11 h-11 -mr-2 flex items-center justify-center rounded-lg text-grafit"
+                    >
+                        <Ikona nazwa={isMenuOpen ? 'zamknij' : 'menu'} className="w-7 h-7" />
+                    </button>
 
                 </div>
             </div>
 
             {/* Rozwijane menu mobilne */}
             {isMenuOpen && (
-                <div id="menu-mobilne" className="md:hidden bg-white border-t border-gray-100 shadow-xl absolute w-full left-0">
-                    <div className="px-4 pt-2 pb-6 space-y-2">
+                <div id="menu-mobilne" className="lg:hidden bg-white border-y border-fuga absolute w-full left-0">
+                    <div className="px-4 py-2 divide-y divide-fuga">
                         {pozycjeMenu.map((pozycja) => (
-                            <Link key={pozycja.id} href={pozycja.link} onClick={closeMenu} className="block px-3 py-3 rounded-md text-base font-medium text-gray-800 hover:text-blue-600 hover:bg-gray-50">
+                            <Link key={pozycja.id} href={pozycja.link} onClick={closeMenu} className="block py-3.5 text-lg font-medium text-grafit hover:text-woda">
                                 {pozycja.nazwa}
                             </Link>
                         ))}

@@ -1,9 +1,37 @@
 @import "tailwindcss";
 
-/* Czcionka Inter ładowana przez next/font w app/layout.jsx (zmienna --font-inter).
+/* Czcionka Rubik ładowana przez next/font w app/layout.jsx (zmienna --font-rubik).
    Strona ma jeden, jasny wygląd – bez trybu ciemnego. */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-rubik), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Kolory strony (błękit i zieleń z logo, szarości z kostki brukowej).
+   Panel /admin używa zwykłych kolorów Tailwinda. */
+@theme {
+  --color-woda: #0b62c4;          /* przyciski i linki */
+  --color-woda-ciemna: #084a96;   /* po najechaniu */
+  --color-woda-jasna: #e3effb;    /* tło wyróżnień */
+  --color-lisc: #6ea30b;          /* zieleń z logo, tylko ozdoby */
+  --color-lisc-ciemny: #3f6a00;   /* zieleń do tekstu i ikon */
+  --color-grafit: #1d2f39;        /* nagłówki i stopka */
+  --color-grafit-jasny: #485a64;  /* zwykły tekst */
+  --color-kostka: #eef2f2;        /* tło sekcji */
+  --color-fuga: #cfd8da;          /* linie i obramowania */
+
+  /* Hero: pas mycia przesuwa się raz, po wczytaniu strony */
+  --animate-pas: pas 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.4s both;
+  --animate-myjka: myjka 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.4s both;
+
+  @keyframes pas {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes myjka {
+    from { transform: translateX(var(--droga)); }
+    to { transform: translateX(0); }
+  }
 }
 
 html {
@@ -19,13 +47,21 @@ html {
     background-color: var(--color-white);
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+    word-spacing: 0.05em;
+  }
+
   ::placeholder {
     color: var(--color-gray-500);
   }
 
   /* Wyraźna obwódka przy nawigacji klawiaturą (nie pokazuje się po kliknięciu myszą) */
   :focus-visible {
-    outline: 2px solid var(--color-blue-600);
+    outline: 2px solid var(--color-woda);
     outline-offset: 2px;
   }
 }
@@ -40,6 +76,7 @@ html {
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

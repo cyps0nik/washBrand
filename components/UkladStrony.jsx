@@ -10,7 +10,7 @@ export default function UkladStrony({ children }) {
         <>
             <a
                 href="#tresc"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:text-blue-700 focus:font-bold focus:px-4 focus:py-3 focus:rounded-md focus:shadow-lg"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:text-woda focus:font-bold focus:px-4 focus:py-3 focus:rounded-md focus:shadow-lg"
             >
                 {dostepnosc.przejdzDoTresci}
             </a>
