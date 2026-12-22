@@ -1,4 +1,4 @@
-import { zaufaliNam, firma } from '../../data/content';
+import { zaufaliNam, firma } from '../../../data/content';
 
 // Podstrona budowana tylko przy `widocznosc.wspolpraca: true` w content.js (patrz next.config.mjs)
 export const metadata = {

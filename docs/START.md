@@ -3,6 +3,21 @@
 Strona czeka na domenę `ecopoweruniejow.pl` i zdjęcia. Nazwy w panelach Hostido, Cloudflare i Google
 mogą się nieco różnić od opisanych.
 
+## Wiadomość do wujka: panel
+
+Wyślij ją po uruchomieniu strony. Hasło podaj przez telefon albo osobiście, nie w tej samej wiadomości.
+
+> Masz już panel, w którym sam dodasz produkty i zdjęcia: **ecopoweruniejow.pl/admin**
+>
+> 1. Otwórz adres w telefonie i wpisz hasło. Telefon może je zapamiętać.
+> 2. Dodaj panel do ekranu głównego, będzie działał jak aplikacja. Android (Chrome): trzy kropki → „Dodaj do ekranu
+>    głównego”. iPhone (Safari): przycisk udostępniania → „Do ekranu początkowego”.
+> 3. **Produkty:** „Dodaj”, zrób zdjęcie albo wybierz z galerii, wpisz nazwę, cenę i opis, zapisz. Produkt od razu jest na
+>    stronie. Gdy się skończy, wyłącz „Dostępny”.
+> 4. **Galeria:** zdjęcia przed i po, z tego samego miejsca.
+> 5. **Ceny:** wpisujesz netto, VAT dolicza się sam. Kalkulator na stronie też się zmieni.
+> 6. **Zapytania:** wiadomości ze strony. Jednym dotknięciem oddzwaniasz.
+
 ## Wiadomość do wujka: zdjęcia
 
 > Potrzebuję zdjęć na stronę:
@@ -49,9 +64,11 @@ ale podstrona z samym wstępem będzie zbyt uboga, więc włączaj ją dopiero z
 
 ## Przygotowanie zdjęć
 
+Pary przed/po i produkty dodaje się w panelu, który sam je zmniejsza. Poniższe kroki są potrzebne tylko dla zdjęcia
+podglądu linku i zdjęć na podstronach usług.
+
 1. Utwórz w projekcie folder `zdjecia-surowe/` (nie trafia do repozytorium) i wrzuć do niego pliki.
-2. Nazwij je parami, np. `podjazd-turek-przed.jpg` i `podjazd-turek-po.jpg`.
-   Zdjęcie do podglądu linku nazwij `udostepnianie.jpg`.
+2. Zdjęcie do podglądu linku nazwij `udostepnianie.jpg`, a zdjęcia do podstron usług dowolnie.
 3. Uruchom `npm run zdjecia`. Gotowe pliki trafią do `public/zdjecia/`: do 1600 px, JPG, bez danych GPS.
    Plik `udostepnianie` zostanie wykadrowany do 1200×630 px.
 4. Pliki HEIC trzeba wcześniej zamienić na JPG. Skrypt je pomija i wypisuje na końcu.
@@ -77,20 +94,30 @@ ale podstrona z samym wstępem będzie zbyt uboga, więc włączaj ją dopiero z
 
 ### 4. Publikacja kodu i Worker
 - [ ] Wpisz `firma.adresStrony: "https://ecopoweruniejow.pl"` w `data/content.js`.
-- [ ] Wgraj zdjęcia: uzupełnij `galeria` prawdziwymi plikami i tytułami, ustaw `widocznosc.galeria: true`
-      oraz `seo.obrazek: "/zdjecia/udostepnianie.jpg"`.
+- [ ] Wgraj zdjęcie podglądu linku i ustaw `seo.obrazek: "/zdjecia/udostepnianie.jpg"`.
 - [ ] Wklej link do filmu w `film.youtube`. Opcjonalnie dodaj podgląd `film.podglad`.
 - [ ] Włącz podstrony usług, które mają już treść (patrz wyżej). Pozostałe mogą dojść później.
 - [ ] `npm run lint`, `npm run build`, obejrzyj stronę przez `npm run preview` w widoku telefonu.
-- [ ] Wypchnij zmiany i połącz je z `main`:
+- [ ] Załóż bazę i magazyn zdjęć (raz, z komputera, w folderze projektu). Gdy polecenie zapyta, czy dopisać coś
+      do konfiguracji, odpowiedz „nie”, a podane `database_id` i `id` wklej w `wrangler.jsonc` w miejsca `TODO`:
       ```bash
-      git push origin ulepszenia
+      npx wrangler login
+      npx wrangler d1 create eco-power --jurisdiction eu
+      npx wrangler kv namespace create ZDJECIA
+      npm run baza
+      ```
+      `--jurisdiction eu` trzyma bazę z zapytaniami klientów w Unii Europejskiej.
+- [ ] Połącz zmiany z `main` i wypchnij:
+      ```bash
       git switch main
-      git merge --ff-only ulepszenia
+      git merge --ff-only panel-admina
       git push origin main
       ```
 - [ ] Cloudflare → **Workers & Pages → Create application** → import repozytorium `washBrand`:
       nazwa `eco-power`, gałąź `main`, budowanie `npm run build`, wdrożenie `npx wrangler deploy`.
+- [ ] Worker → **Settings → Variables and Secrets → Add → Secret**: nazwa `HASLO_PANELU`, wartość to hasło do panelu
+      (co najmniej 12 znaków, najlepiej kilka przypadkowych słów). Bez niego panel się nie otworzy.
+- [ ] Zaloguj się na `/admin`, dodaj próbny produkt ze zdjęciem, sprawdź go na stronie i usuń.
 
 ### 5. Podpięcie domeny
 - [ ] Worker `eco-power` → **Settings → Domains & Routes → Add → Custom Domain** → `ecopoweruniejow.pl`.
@@ -115,18 +142,19 @@ Analityka nie liczy kliknięć w telefon. Wujek powinien pytać klientów, skąd
 - [ ] Sprawdź skrzynkę o2.pl **i spam**. Jeśli mail jest w spamie: oznacz „to nie spam” i dodaj nadawcę do kontaktów.
 - [ ] W źródle maila sprawdź, czy SPF i DKIM mają wynik `pass`.
 - [ ] Wyślij 2–3 kolejne zgłoszenia w różnych porach i sprawdź, czy wszystkie dochodzą.
-- [ ] Worker → logi: nie ma błędów `1102` ani `Formularz: wysyłka nieudana`.
-- [ ] Sprawdź `/produkty` i `/wspolpraca` (mają dać 404), `/robots.txt`, `/sitemap.xml` i politykę prywatności.
+- [ ] Worker → logi: nie ma błędów `1102`, `Panel:`, `Strona:` ani `Formularz: wysyłka nieudana`.
+- [ ] Sprawdź, czy zgłoszenie widać też w panelu w „Zapytaniach” i czy telefon wujka otwiera panel z ekranu głównego.
+- [ ] Sprawdź `/wspolpraca` i, dopóki nie ma produktów, `/produkty` (mają dać 404), `/robots.txt`, `/sitemap.xml` i politykę prywatności.
 - [ ] Odtwórz film i podziel się linkiem na Messengerze, żeby zobaczyć podgląd.
 
 Panel Email Routing pokazuje wysłane maile jako „dropped” nawet po dostarczeniu, więc o wyniku decyduje skrzynka.
-Strona pokazuje telefon tylko wtedy, gdy Cloudflare odrzuci mail. Nie wie o mailu odrzuconym później przez o2.pl.
+Zgłoszenia są zawsze w panelu, więc nawet gdy mail nie dojdzie, nic nie ginie.
 Jeśli maile nie dochodzą, przejdź do planu awaryjnego poniżej.
 
 #### Plan awaryjny: maile w spamie lub niedochodzące
 
-Dopóki sprawa nie jest rozwiązana, klient widzi podziękowanie, a zgłoszenie może zginąć. Na ten czas zmień opis
-formularza w `content.js` tak, by zachęcał do telefonu, i sprawdzaj spam codziennie.
+Zgłoszenia nie giną, bo są w panelu. Na ten czas wujek powinien zaglądać do „Zapytań” kilka razy dziennie,
+żeby dotrzymać obietnicy oddzwonienia w 2 godziny.
 
 **Co sprawdzić, po kolei:**
 - [ ] **Logi Workera:** czy jest `Formularz: wysyłka nieudana (kod)`. Kod `E_SENDER_NOT_VERIFIED` lub
@@ -157,8 +185,6 @@ formularza w `content.js` tak, by zachęcał do telefonu, i sprawdzaj spam codzi
    Przed wyborem sprawdź aktualne limity darmowego planu.
 4. **Cloudflare Email Sending:** pełna wysyłka z domeną nadawczą. Wymaga płatnego planu Workers
    i mieści się w budżecie, ale to usługa w wersji beta. Przed wyborem sprawdź aktualną cenę.
-5. **Zapis zgłoszeń po stronie Cloudflare** jako kopia bezpieczeństwa: trzeba dopisać to do polityki prywatności
-   i ustalić usuwanie po 2 miesiącach, więc to opcja ostatnia.
 
 ### 8. Google Search Console (darmowe, to nie Profil Firmy)
 - [ ] Wejdź na [search.google.com/search-console](https://search.google.com/search-console) i zaloguj się kontem Google.

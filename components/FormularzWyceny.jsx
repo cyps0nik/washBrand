@@ -4,23 +4,7 @@ import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { firma, formularz } from '../data/content';
 import { limityFormularza } from '../lib/limityFormularza';
-
-// Wysyła zgłoszenie do Workera (worker/index.js). Przy błędzie odsyłamy wpisane dane do formularza,
-// żeby ich nie wyczyścił. Pod `npm run dev` Workera nie ma, więc formularz testuj przez `npm run preview`.
-async function wyslijWycene(formData, czasWypelniania) {
-    const wartosci = Object.fromEntries(formData);
-    try {
-        const odpowiedz = await fetch('/api/wycena', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...wartosci, czas_ms: czasWypelniania }),
-        });
-        const wynik = await odpowiedz.json();
-        return { ...wynik, wartosci };
-    } catch {
-        return { success: false, error: formularz.bladWysylki, zadzwon: true, wartosci };
-    }
-}
+import { wyslijZapytanie } from '../lib/wyslijZapytanie';
 
 export default function FormularzWyceny() {
     // Pułapka czasowa: Worker odrzuca zgłoszenia wysłane w pierwszych sekundach po wczytaniu formularza
@@ -30,7 +14,7 @@ export default function FormularzWyceny() {
     }, []);
 
     const [state, formAction, isPending] = useActionState(
-        (_poprzedni, formData) => wyslijWycene(formData, Date.now() - poczatek.current),
+        (_poprzedni, formData) => wyslijZapytanie(formData, Date.now() - poczatek.current),
         { success: false, error: null }
     );
     // Metraż jest sterowany przez stan, bo może go wpisać kalkulator (zdarzenie „kalkulator:metraz")

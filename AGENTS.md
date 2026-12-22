@@ -19,19 +19,19 @@ Strona-wizytówka firmy **Eco-Power** (Uniejów, zasięg do ~70 km): mycie kostk
 paneli fotowoltaicznych, sprzątanie wspólnot. Cel strony: **telefon i zapytania o wycenę**.
 Język strony: polski. Odbiorcy: klienci lokalni, głównie z telefonów.
 
-Właściciel firmy **nie programuje** i edytuje tylko `data/content.js`.
-Ten plik musi zostać prosty i odporny na pomyłki.
+Właściciel firmy **nie programuje**. Produkty, zdjęcia przed/po, ceny usług i zapytania obsługuje sam w panelu
+`/admin`, zwykle z telefonu. Pozostałe teksty są w `data/content.js`; ten plik musi zostać prosty i odporny na pomyłki.
 
 ## Stack (zweryfikowany w `package.json`)
 
-- **Next.js 16.4.3**, App Router (`app/`), **React 19.2**, JavaScript/JSX bez TypeScriptu.
+- **Next.js 16.5.3**, App Router (`app/`), **React 19.2**, JavaScript/JSX bez TypeScriptu.
 - **Tailwind CSS v4** (`@import "tailwindcss"` w `app/globals.css`, plugin `@tailwindcss/postcss`).
 - Czcionka **Inter** przez `next/font/google` (`latin` + `latin-ext`) w `app/layout.jsx`, podpięta jako `--font-sans`.
   Strona ma tylko jasny motyw (bez trybu ciemnego).
   Brak `tailwind.config.js`; ustawienia idą przez `@theme` w CSS. Nie dodawaj konfiguracji w stylu v3.
 - ESLint 9 flat config (`eslint-config-next/core-web-vitals`).
 - Hosting: **Cloudflare Workers (darmowy plan)**, eksport statyczny Next.js (`output: 'export'`, folder `out/`)
-  plus mały Worker na formularz (`worker/index.js`, `wrangler.jsonc`). Deploy po `git push` na `main` (Workers Builds). **Strona nie jest wdrożona:
+  plus Worker (`worker/`, `wrangler.jsonc`) na formularze i panel, z bazą **D1** i magazynem zdjęć **KV**. Deploy po `git push` na `main` (Workers Builds). **Strona nie jest wdrożona:
   start dopiero po zakupie domeny i dostaniu zdjęć** (lista kroków: `docs/START.md`).
   **Nie używamy Vercela** (darmowy plan tylko niekomercyjnie). Bez SSR, Server Actions i optymalizacji zdjęć.
 - Zanim użyjesz API Next.js (metadata, `next/image`, sitemap, route handlers), przeczytaj odpowiedni
@@ -42,9 +42,11 @@ Ten plik musi zostać prosty i odporny na pomyłki.
 ```bash
 npm install
 npm run dev      # http://localhost:3000 (bez Workera: formularz pokaże błąd z prośbą o telefon)
-npm run preview  # build + lokalny Cloudflare, http://localhost:8787 (mail tylko symulowany, zapis w .wrangler/)
+npm run preview  # build + lokalny Cloudflare z bazą, http://localhost:8787 (mail tylko symulowany, zapis w .wrangler/)
+                 # panel /admin wymaga hasła w .dev.vars (wzór: .dev.vars.example)
 npm run lint
 npm run build    # uruchom przed uznaniem zmiany za gotową
+npm run baza     # zakłada lub aktualizuje tabele w bazie na Cloudflare (po dodaniu pliku w migrations/)
 npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (sharp z Next.js)
 ```
 
@@ -52,21 +54,26 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 
 | Ścieżka | Rola |
 |---|---|
-| `data/content.js` | **Cała treść**: firma, dostepnosc, widocznosc, analityka, menu, seo, kontakt, strona404, stopka, pasekMobilny, hero, uslugi, podstronyUslugTeksty, uslugiSekcja, uslugiPrzyciski, produkty, dlaczegoMy, galeria, faq, zaufaliNam, film, opinie, opinieSekcja, stawki, kalkulator, formularz, politykaPrywatnosci |
-| `app/layout.jsx` | Layout (Navbar + Footer + PasekMobilny), `metadata` (metadataBase, szablon tytułu, opis, Open Graph, ikony, manifest – z `seo` i `firma`) |
+| `data/content.js` | **Cała treść**: firma, dostepnosc, widocznosc, analityka, menu, seo, kontakt, strona404, stopka, pasekMobilny, hero, uslugi, podstronyUslugTeksty, uslugiSekcja, uslugiPrzyciski, produktySekcja, dlaczegoMy, galeriaSekcja, faq, zaufaliNam, film, opinie, opinieSekcja, stawki, kalkulator, formularz, politykaPrywatnosci |
+| `app/layout.jsx` | Wspólny szkielet HTML i `metadata` (metadataBase, szablon tytułu, opis, Open Graph, ikony, manifest – z `seo` i `firma`) |
 | `app/sitemap.js`, `app/robots.js` | Mapa strony (bez wyłączonych podstron) i robots.txt |
 | `app/not-found.jsx` | Polska strona 404 (`strona404`); w eksporcie to `out/404.html` |
 | `lib/adresStrony.js` | Adres strony: `firma.adresStrony` → `http://localhost:3000` |
-| `lib/limityFormularza.js` | Limity długości pól, wspólne dla formularza i Workera |
-| `app/page.jsx` | Strona główna: Hero, Uslugi, KalkulatorWyceny, FormularzWyceny, DlaczegoMy, Film, Galeria, Opinie, FAQ, Kontakt; JSON-LD firmy (`HomeAndConstructionBusiness`, podtyp `LocalBusiness`) |
-| `worker/index.js` | Worker: `POST /api/wycena` (walidacja, pułapki, mail przez wiązanie `EMAIL`, czyli Cloudflare Email Routing, bez kluczy API). Do logów nie trafiają dane klienta |
-| `wrangler.jsonc`, `.node-version` | Konfiguracja Cloudflare (pliki z `out/`, przez Workera tylko `/api/*`) i wersja Node do builda |
-| `app/produkty/page.produkty.jsx` | Podstrona `/produkty` (dane: `produkty`) – **wyłączona** w `widocznosc`: nie powstaje w buildzie, 404 |
-| `app/wspolpraca/page.wspolpraca.jsx` | Podstrona `/wspolpraca` (dane: `zaufaliNam`) – **wyłączona** w `widocznosc`: nie powstaje w buildzie, 404 |
-| `app/uslugi/[adres]/page.uslugi.jsx` | Podstrony usług (dane: `podstrona` w `uslugi`, napisy: `podstronyUslugTeksty`) – **wyłączone**; plik budowany tylko, gdy włączona jest choć jedna |
+| `lib/limityFormularza.js` | Limity długości pól, wspólne dla formularzy i Workera |
+| `lib/daneStrony.js` | Hook `useDaneStrony()`: produkty, galeria i stawki z panelu dla komponentów strony |
+| `lib/cena.js` | Ceny w groszach: odczyt, zapis słowny, VAT i napis na karcie usługi (wspólne dla strony i Workera) |
+| `lib/apiPanelu.js`, `lib/zdjecia.js` | Tylko panel: połączenie z API i zmniejszanie zdjęć w przeglądarce (JPG do 1400 px, bez GPS) |
+| `app/admin/`, `components/admin/` | Panel właściciela (client). Ekran jest w adresie, np. `#produkty/nowy`, żeby działał przycisk „wstecz”. Napisy panelu są w komponentach |
+| `migrations/` | Tabele bazy D1. Nigdy nie zmieniaj istniejącego pliku, dodawaj kolejny (`0002_…sql`) |
+| `app/(strona)/page.jsx` | Strona główna: Hero, Uslugi, KalkulatorWyceny, FormularzWyceny, DlaczegoMy, Film, Galeria, Opinie, FAQ, Kontakt; JSON-LD firmy (`HomeAndConstructionBusiness`, podtyp `LocalBusiness`) |
+| `worker/` | Worker: formularze (`POST /api/wycena`), API panelu (`/api/panel/*`), zdjęcia (`/media/*`) i dane wstawiane do stron. Do logów nie trafiają dane klienta |
+| `wrangler.jsonc`, `.node-version` | Konfiguracja Cloudflare (pliki z `out/`, trasy Workera, baza, magazyn zdjęć, codzienne sprzątanie) i wersja Node do builda |
+| `app/(strona)/produkty/page.jsx` | Podstrona `/produkty`; produkty z panelu, teksty z `produktySekcja` |
+| `app/(strona)/wspolpraca/page.wspolpraca.jsx` | Podstrona `/wspolpraca` (dane: `zaufaliNam`) – **wyłączona** w `widocznosc`: nie powstaje w buildzie, 404 |
+| `app/(strona)/uslugi/[adres]/page.uslugi.jsx` | Podstrony usług (dane: `podstrona` w `uslugi`, napisy: `podstronyUslugTeksty`) – **wyłączone**; plik budowany tylko, gdy włączona jest choć jedna |
 | `lib/podstronyUslug.js` | Lista włączonych podstron usług (włącznik w `widocznosc.podstronyUslug` i niepusty `wstep`) |
-| `app/polityka-prywatnosci/page.jsx` | Podstrona `/polityka-prywatnosci` (dane: `politykaPrywatnosci` + administrator z `firma`; akapity o statystykach zależne od `analityka.wlaczona`); link w stopce i pod formularzem |
-| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, przycisk „Zadzwoń" także na mobile), PasekMobilny (przyklejony do dołu, tylko telefony), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (widoczna tylko przy `widocznosc.galeria`), FAQ, FormularzWyceny (client), Kontakt, Footer |
+| `app/(strona)/polityka-prywatnosci/page.jsx` | Podstrona `/polityka-prywatnosci` (dane: `politykaPrywatnosci` + administrator z `firma`; akapity o statystykach zależne od `analityka.wlaczona`); link w stopce i pod formularzem |
+| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, przycisk „Zadzwoń" także na mobile), PasekMobilny (przyklejony do dołu, tylko telefony), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ListaProduktow + ZdjeciaProduktu + PytanieOProdukt (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
 | `public/` | Ikony/favicony i `site.webmanifest`; zdjęcia strony w `public/zdjecia/` |
 | `scripts/zmniejsz-zdjecia.mjs` | Przygotowanie zdjęć (`npm run zdjecia`) |
 | `docs/START.md` | Lista na dzień startu, wiadomości do właściciela (zdjęcia, opisy usług), włączanie podstron |
@@ -79,12 +86,13 @@ Kalkulator przekazuje metraż do formularza zdarzeniem `window` o nazwie `kalkul
 wysyła `kalkulator:wybierz` z `id` usługi; kalkulator przewija do wiersza `wiersz-<id>` i daje fokus
 polu `pole-<id>`.
 
-Formularz: wysyła JSON na `/api/wycena` i wymaga JavaScriptu. Wymagany tylko telefon (9–15 cyfr),
+Formularze (wycena i „Zapytaj o produkt”) wysyłają JSON na `/api/wycena` i wymagają JavaScriptu. Zgłoszenie trafia
+do bazy (widać je w panelu) i na mail; limit to 5 na 10 minut z jednego łącza. Wymagany tylko telefon (9–15 cyfr),
 ukryte pole-pułapka `strona_www` na boty, pułapka czasowa (min. 3 s, człowiek dostaje prośbę o ponowne
 wysłanie), po błędzie wpisane dane wracają z `wartosci`, a wynik dostaje fokus. Kolory pól formularzy
 są wymuszone w `@layer base` w `globals.css`.
 
-Włączniki: `widocznosc` w `content.js` steruje galerią, `/produkty`, `/wspolpraca` i każdą podstroną usługi
+Włączniki: `widocznosc` w `content.js` steruje `/wspolpraca` i każdą podstroną usługi
 (`podstronyUslug`). Podstrony mają własne rozszerzenia plików, a `pageExtensions` w `next.config.mjs` buduje je
 tylko po włączeniu. Eksport nie przyjmuje też trasy dynamicznej bez żadnej strony. Podstrony usług: po jednej
 na usługę, bez stron pod miasta (zasady Google o doorway pages). Linki trafiają tylko na karty i do sitemap.
@@ -97,10 +105,24 @@ dlatego podgląd to własny plik (`film.podglad`), a nie miniatura z YouTube.
 
 Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w edytorze.
 
+## Panel i dane z bazy
+
+- **Skąd strona bierze dane:** `run_worker_first` w `wrangler.jsonc` kieruje `/`, `/produkty`, `/uslugi/*` i `/sitemap.xml`
+  przez Workera. Ten bierze gotowy HTML z `out/`, wpisuje ceny w elementy z `data-cena` i dokleja
+  `<script id="dane-strony">` z JSON-em, który czyta `useDaneStrony()`. Bez tego skryptu hook pyta `/api/strona`.
+- **Awaria bazy nie wyłącza strony:** klient dostaje HTML ze stawkami startowymi z `content.js`.
+- **Brak widocznych produktów** = `/produkty` daje prawdziwe 404, bez pozycji w menu i w mapie strony.
+  Galeria bez zdjęć się nie pokazuje.
+- **Ceny:** w bazie zawsze w groszach. Usługi netto (VAT dolicza strona), produkty brutto.
+- **Logowanie:** jedno hasło dla dwóch osób, podpisane ciasteczko na 60 dni, blokada po 8 błędnych próbach na 15 minut.
+  Zmiana hasła wylogowuje wszystkich. Każda zmiana w API wymaga nagłówka `X-Panel: 1` (ochrona przed CSRF).
+- **Zapytania** kasują się po 60 dniach (`scheduled` w `worker/index.js`), bo tyle obiecuje polityka prywatności.
+- **Worker:** `index.js` (trasy), `strona.js`, `formularz.js`, `mail.js`, `panel.js`, `sesja.js`, `baza.js`.
+
 ## Kluczowe zasady
 
 1. **Treść tylko w `data/content.js`.** Nie wpisuj nowych tekstów, cen, telefonów ani linków na sztywno
-   w komponentach. Stare wyjątki: teksty `/produkty` i `/wspolpraca` oraz drobne napisy w Navbar, Galeria,
+   w komponentach. Wyjątki: panel (`components/admin/`), teksty `/wspolpraca` oraz drobne napisy w Navbar,
    DlaczegoMy, Footer i polityce prywatności (przy okazji zmian przenoś je do `content.js`).
 2. **Nie zmieniaj nazw eksportów ani pól** w `content.js` bez aktualizacji komponentów
    (`grep -r "nazwaPola" app components`). `firma.miasto` zawiera **pełny adres**;
@@ -114,40 +136,40 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
    kadrowane do 1200×630). Wynik trafia do `public/zdjecia/`. Zawsze sensowny `alt` po polsku.
 6. **Interfejs po polsku**, z poprawnymi znakami diakrytycznymi.
 7. **Żadnych sekretów w repo.** Klucze API tylko w zmiennych środowiskowych (lokalnie `.dev.vars`
-   w `.gitignore`; w Cloudflare: Worker → Settings → Variables and Secrets). Dziś projekt żadnych nie używa.
+   w `.gitignore`; w Cloudflare: Worker → Settings → Variables and Secrets). Jedyny sekret to `HASLO_PANELU` (min. 12 znaków).
 8. **Nie wymyślaj faktów o firmie** (referencje, liczby realizacji, ceny, certyfikaty, godziny).
    Braki zostaw jako `TODO` i zapytaj właściciela.
 9. **Uważaj na wklejane „fragmenty" w JSX.** Komentarze typu `// ...` wewnątrz JSX wyświetlają się
    na stronie jako tekst. W JSX używaj `{/* ... */}`.
 10. Małe kroki: jeden krok, `lint` + `build`, potem następny.
 
-## Znane problemy (stan na listopad 2026)
+## Znane problemy (stan na grudzień 2026)
 
 - **Czekamy na:** zakup domeny `ecopoweruniejow.pl` (właściciel, Hostido, na swoje dane), zdjęcia, link do filmu
   i opisy usług. Komunikat sezonowy: po starcie, gdy właściciel poda prawdziwą treść i termin.
-- `zaufaliNam`, `produkty` i `galeria` to **dane przykładowe** (wymyślone nazwy klientów, zdjęcia z picsum,
-  ceny). Zostają tylko w kodzie: `widocznosc` je wyłącza i nie trafiają do `out/`. Nikt nie zgodził się
-  na podanie nazwy firmy jako referencji. Właściciel nie ma jeszcze zdjęć ani produktów.
+- `zaufaliNam` to **dane przykładowe** (wymyślone nazwy klientów). `widocznosc` je wyłącza i nie trafiają do `out/`.
+  Nikt nie zgodził się na podanie nazwy firmy jako referencji.
+- Panel nie był jeszcze uruchomiony na prawdziwym koncie Cloudflare, tylko lokalnie (`npm run preview`).
+  `database_id` i `id` magazynu w `wrangler.jsonc` to `TODO` (docs/START.md, krok 4).
 - Brak domeny: `firma.adresStrony` jest puste (`TODO`), więc canonical/OG/sitemap wskazują `localhost`.
   Domenę wpisz dopiero po potwierdzeniu zakupu. Budżet: najwyżej 50 zł/mies. na wszystko.
 - Bez Profilu Firmy w Google (decyzja właściciela): widoczność opiera się na samej stronie i Search Console.
 - Obrazek Open Graph to tymczasowo ikona 512×512 (`seo.obrazek`, `TODO`: zdjęcie 1200×630).
 - `README.md` to opis projektu po angielsku (portfolio); osobnej instrukcji dla właściciela nie robimy.
   Brakuje w nim linku do działającej strony i zrzutów ekranu (`docs/desktop.png`, `docs/mobile.png`).
-- JSON-LD (w `app/page.jsx`) bierze wszystko z `content.js` (adres, `obszar`, usługi, social media).
+- JSON-LD (w `app/(strona)/page.jsx`) bierze wszystko z `content.js` (adres, `obszar`, usługi, social media).
 - Kalkulator celowo pokazuje „ok." (decyzja właściciela), a ceny pokazują brutto z netto obok.
-  `stawki` są netto, VAT 23% dolicza kalkulator (`kalkulator.vatProcent`); teksty w `uslugi.cena` zmieniaj ręcznie.
-- Formularz przy braku wiązania `EMAIL` lub błędzie wysyłki nie udaje sukcesu: pokazuje prośbę o telefon
-  z numerem z `content.js`.
+  Stawki są netto, VAT 23% dolicza strona (`kalkulator.vatProcent`). `stawki` w `content.js` to tylko wartości startowe.
+- Formularz dziękuje klientowi, gdy zgłoszenie jest w bazie albo mail wyszedł. Gdy zawiodą obie drogi, prosi o telefon.
 - **Maile przez Cloudflare Email Routing** (Free): odbiorca `firma.email` musi być zweryfikowanym adresem
-  docelowym na koncie Cloudflare, nadawca `formularz@ecopoweruniejow.pl` (stała `NADAWCA` w `worker/index.js`)
-  musi być w domenie z włączonym Email Routing, a domena używać DNS Cloudflare. Bez domeny wysyłka nie zadziała.
+  docelowym na koncie Cloudflare, nadawca `formularz@ecopoweruniejow.pl` (stała `NADAWCA` w `worker/mail.js`)
+  musi być w domenie z włączonym Email Routing, a domena używać DNS Cloudflare. Bez domeny mail nie wyjdzie, ale zgłoszenie i tak będzie w panelu.
   Nowy adres w `firma.email` trzeba najpierw zweryfikować w Cloudflare. Wysyłka do dowolnych adresów wymagałaby
   płatnego planu, ale nie jest potrzebna. Wysłane maile panel pokazuje jako „dropped" nawet po dostarczeniu.
 - Dostarczalność do o2.pl jest niepotwierdzona (dokumentacja Cloudflare o tym milczy): sprawdź w dniu startu,
   także folder spam. Worker wie tylko, że Cloudflare przyjął mail, a nie że trafił do skrzynki.
-- Limit zgłoszeń z jednego adresu IP nie istnieje; są tylko pułapki na boty (honeypot i czas).
-- Limity Cloudflare Free: Worker 100 tys. żądań dziennie i 10 ms CPU (błąd 1102), statyczne pliki bez limitu.
+- Limity Cloudflare Free: Worker 100 tys. żądań dziennie i 10 ms CPU (błąd 1102), KV 1 GB i 1000 zapisów dziennie,
+  D1 500 MB na bazę, statyczne pliki bez limitu.
 - Polityka prywatności to wzór, nie porada prawna. Do sprawdzenia DPA Cloudflare (`TODO`). Nowe
   cookies lub narzędzia trzeba w niej opisać. Film z YouTube i Web Analytics są opisane; Cloudflare podaje, że
   statystyki nie używają cookies, a IP odrzuca przy zbieraniu. Skrypt ręczny wymaga `analityka.token`.
@@ -159,7 +181,8 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 
 - [x] Sticky przycisk „Zadzwoń" (jest w Navbarze, także na mobile)
 - [x] Galeria przed/po (obok siebie), FAQ, Kontakt, „Dlaczego my"
-- [ ] Naprawa wszystkich `TODO` w danych (prawdziwe zdjęcia, klienci, produkty)
+- [x] Panel właściciela `/admin`: produkty, zdjęcia przed/po, ceny usług, zapytania
+- [ ] Naprawa wszystkich `TODO` w danych; zdjęcia i produkty dodaje właściciel w panelu
 - [~] Formularz wyceny (Worker, Cloudflare Email Routing) – przetestowany na symulatorze, z klauzulą RODO; do włączenia po zakupie domeny
 - [x] Kalkulator orientacyjnej ceny (na `stawki`, suwaki)
 - [x] Sekcja opinii (`opinie`; pokaże się po dodaniu prawdziwych opinii)
@@ -170,7 +193,7 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
       klikalny telefon/e-mail w stopce, `aria-label`/`aria-expanded` + Esc/klik obok w menu, focus-visible
       i `prefers-reduced-motion` w `globals.css`, FAQ z `id="faq"` i JSON-LD `FAQPage`
 - [x] SEO lokalne: `metadata` + Open Graph, JSON-LD (areaServed, sameAs, usługi), `sitemap`, `robots`
-- [x] Ukrycie `/produkty` i `/wspolpraca` (włącznik `widocznosc`, prawdziwe 404), siatka usług 2×2 / 4, manifest, teksty Footer/Kontakt w `content.js`
+- [x] Ukrycie `/wspolpraca` (włącznik `widocznosc`, prawdziwe 404), siatka usług 2×2 / 4, manifest, teksty Footer/Kontakt w `content.js`
 - [x] Migracja na Cloudflare (eksport statyczny + Worker), walidacja i pułapki w Workerze, dostępność, polska 404, `next/image`
 - [x] Film z YouTube po kliknięciu (`film`), panele za sztukę w kalkulatorze, lokalne SEO w tytule i nagłówkach
 - [ ] Start według `docs/START.md`: domena, Email Routing, wdrożenie, zdjęcia, film, test formularza
@@ -187,4 +210,5 @@ Odrzucone: suwak przed/po i zdjęcie w formularzu (zamiast tego dopisek o wysła
 - `npm run lint` i `npm run build` przechodzą.
 - Wygląd sprawdzony na wąskim ekranie.
 - Edycja `content.js` przez laika nadal jest bezpieczna.
+- Zmiany w panelu lub Workerze sprawdzone przez `npm run preview`.
 - Zaktualizuj „Znane problemy" i „Plan prac", jeśli coś domknąłeś.

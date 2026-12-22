@@ -27,22 +27,23 @@ All business content lives in a single data module, completely separated from th
 ## Features
 
 - **Service offer with pricing** – per-m² prices for paving and facades, per-panel prices for photovoltaic panels
-- **Product catalog** – cleaning chemicals with price and an availability flag (switched off until real data exists)
-- **Before / after gallery** – paired images showing the effect of each job (switched off until real photos exist)
+- **Product catalog** – photos, description, price and availability, managed by the owner; the page and menu item appear only when there is something to show
+- **Before / after gallery** – paired photos added by the owner
+- **Owner panel (`/admin`)** – a phone-first, installable panel for products, gallery, service prices and incoming inquiries; photos are resized and stripped of metadata (including GPS) in the browser before upload
 - **Service subpages** – one page per service with content from `uslugi`, switched on individually once real texts exist
 - **Video section** – a YouTube embed (`youtube-nocookie.com`) loaded only after a click
 - **"Why us" section, FAQ and social proof** – all rendered from data
 - **Call-to-action hero** with a primary "call now" action and a secondary link to the services
 - **Contact and social links** – phone, e-mail, address, Facebook and Instagram, defined once and reused across the page
 - **Price calculator** – sliders per service (m² or pieces) with a live estimate, plus a shortcut to the quote form or WhatsApp
-- **Quote request form** – handled by a small Cloudflare Worker that validates the lead and e-mails it to the owner via Cloudflare Email Routing; input is HTML-escaped and customer data stays out of the logs
+- **Quote and product inquiries** – handled by a small Cloudflare Worker that validates each lead, stores it for the owner's panel and e-mails it via Cloudflare Email Routing; input is HTML-escaped and customer data stays out of the logs
 - **Privacy policy and GDPR notice** – a `/polityka-prywatnosci` page and an information clause under the form, both driven by data
 - **Local SEO** – title/description and Open Graph from data, JSON-LD (`LocalBusiness` with service area, services and social profiles, plus `FAQPage`), `sitemap.xml` and `robots.txt`
 
 ## Key decisions
 
-- **Content separated from presentation.** Everything the owner may want to change – prices, contact details, offers, calculator rates, form and privacy policy texts – is in `data/content.js`. Components read it and render it.
-- **Minimal backend.** No database and no CMS. The site is a static export; the only server-side code is one Worker endpoint that forwards the quote form by e-mail. This keeps hosting costs near zero and the attack surface small.
+- **Content separated from presentation.** What changes often (products, photos, prices) is edited in the panel; the remaining texts live in `data/content.js`. Components only render them.
+- **Static first, small backend.** The site is a static export, so public pages stay fast and free to host. A Worker adds current prices and products to the HTML and serves the panel, with D1 for data and KV for photos. If the database is down, visitors still get the site with default content.
 - **Git-based publishing.** Every push to `main` triggers an automatic deployment, so a content change goes live within about a minute.
 - **App Router.** Built on the Next.js App Router with React 19.
 
@@ -53,7 +54,8 @@ All business content lives in a single data module, completely separated from th
 | Framework  | Next.js 16 (App Router)                     |
 | UI         | React 19                                    |
 | Styling    | Tailwind CSS 4 (via `@tailwindcss/postcss`) |
-| E-mail     | Cloudflare Email Routing (quote form)       |
+| Data       | Cloudflare D1 (SQLite) and KV (photos)      |
+| E-mail     | Cloudflare Email Routing                    |
 | Linting    | ESLint 9 with `eslint-config-next`          |
 | Hosting    | Cloudflare Workers (static assets + Worker) |
 
@@ -77,7 +79,9 @@ The site is now available at [http://localhost:3000](http://localhost:3000).
 
 ### E-mail
 
-No API keys or environment variables are needed. The Worker sends leads through the `EMAIL` binding (`send_email` in `wrangler.jsonc`), which requires Cloudflare Email Routing on the sender's domain and `firma.email` from `data/content.js` as a verified destination address. If sending fails, the form asks the visitor to call instead. Under `npm run preview` e-mails are only simulated and saved in `.wrangler/`.
+The owner panel needs one secret, `HASLO_PANELU` (the password, at least 12 characters): copy `.dev.vars.example` to `.dev.vars` locally, or add it under the Worker's **Settings → Variables and Secrets**.
+
+The Worker sends leads through the `EMAIL` binding (`send_email` in `wrangler.jsonc`), which requires Cloudflare Email Routing on the sender's domain and `firma.email` from `data/content.js` as a verified destination address. Leads are also stored in the database; only if both fail does the form ask the visitor to call instead. Under `npm run preview` e-mails are only simulated and saved in `.wrangler/`.
 
 ### Scripts
 
@@ -99,7 +103,8 @@ No API keys or environment variables are needed. The Worker sends leads through 
 ├── components/     # Presentational components
 ├── data/
 │   └── content.js  # Single source of truth for all site content
-├── worker/         # Cloudflare Worker handling the quote form
+├── worker/         # Cloudflare Worker: forms, owner panel API, photos, live data in pages
+├── migrations/     # D1 database schema
 └── public/         # Static assets (images, icons)
 ```
 
@@ -110,33 +115,32 @@ No API keys or environment variables are needed. The Worker sends leads through 
 | Export        | Purpose                                                        |
 | ------------- | -------------------------------------------------------------- |
 | `firma`       | Company name, phone, e-mail, address, tax ID, social links, service area, site URL |
-| `widocznosc`  | On/off switches for the gallery and optional subpages          |
+| `widocznosc`  | On/off switches for optional subpages                          |
 | `analityka`   | Cloudflare Web Analytics switch and optional token             |
 | `menu`        | Navigation items                                               |
 | `seo`         | Page title, description and share image                        |
 | `kontakt`, `stopka` | Contact section and footer texts                         |
 | `hero`        | Headline, subtitle and button labels                           |
 | `uslugi`      | Services: name, description, price, icon, subpage content      |
-| `produkty`    | Products: name, description, price, image, availability flag   |
+| `produktySekcja` | Texts of the products page (products themselves come from the panel) |
 | `dlaczegoMy`  | "Why us" value propositions                                    |
-| `galeria`     | Before/after image pairs with a title                          |
+| `galeriaSekcja` | Texts of the before/after section (photos come from the panel) |
 | `faq`         | Questions and answers                                          |
 | `zaufaliNam`  | Client references                                              |
 | `film`        | YouTube link and texts (empty link hides the section)          |
 | `opinie`      | Customer reviews (prepared, section not shown yet)             |
-| `stawki`      | Rates used by the price calculator (per m² or per panel)       |
+| `stawki`      | Initial net rates (per m² or per panel), used until changed in the panel |
 | `kalkulator`  | Calculator texts and sliders (range, step, start value)        |
 | `formularz`   | Quote form labels, placeholders, messages and GDPR clause      |
 | `politykaPrywatnosci` | Privacy policy sections (administrator data comes from `firma`) |
 
-Example: adding a service means appending one object to `uslugi`.
+Example: adding a service means appending one object to `uslugi`. Services with a rate in `stawki` get their price from the panel; others need a `cena` text.
 
 ```js
 {
   id: "kostka",
   nazwa: "Mycie kostki brukowej",
   opis: "Usuwamy mech, glony i ciężkie zabrudzenia z chodników, podjazdów i placów.",
-  cena: "od 9,84 zł/m² brutto (8 zł netto)",
   ikona: "🧹",
 }
 ```
@@ -145,12 +149,19 @@ Images can be external URLs or files placed in `public/` (for example `/zdjecia/
 
 ## Deployment
 
-The project runs on the free plan of [Cloudflare Workers](https://workers.cloudflare.com): static files from `out/` are served directly and only `/api/*` goes through the Worker.
+The project runs on the free plan of [Cloudflare Workers](https://workers.cloudflare.com): static files from `out/` are served directly; the Worker handles the routes listed in `run_worker_first` in `wrangler.jsonc`.
 
-1. In the Cloudflare dashboard, import the repository (Workers Builds). The project name must match `name` in `wrangler.jsonc` (`eco-power`).
-2. Set the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
-3. Enable Email Routing on the domain and verify the destination address.
-4. Put the live address in `firma.adresStrony`. Every push to `main` is built and published automatically.
+1. Create the storage and paste the returned IDs into `wrangler.jsonc`, then create the tables:
+   ```bash
+   npx wrangler d1 create eco-power --jurisdiction eu
+   npx wrangler kv namespace create ZDJECIA
+   npm run baza
+   ```
+2. In the Cloudflare dashboard, import the repository (Workers Builds). The project name must match `name` in `wrangler.jsonc` (`eco-power`).
+3. Set the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
+4. Add the `HASLO_PANELU` secret.
+5. Enable Email Routing on the domain and verify the destination address.
+6. Put the live address in `firma.adresStrony`. Every push to `main` is built and published automatically.
 
 A custom domain can be attached under the Worker's **Settings → Domains & Routes**. Deployment from the command line is also possible with `npm run deploy`.
 

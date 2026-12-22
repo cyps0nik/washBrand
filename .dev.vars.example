@@ -1,0 +1,3 @@
+# Skopiuj ten plik jako .dev.vars (nie trafia do gita) i wpisz hasło do pracy lokalnej.
+# Na produkcji ustawiasz je poleceniem: npx wrangler secret put HASLO_PANELU
+HASLO_PANELU=co-najmniej-12-znakow

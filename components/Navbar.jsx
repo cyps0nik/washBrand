@@ -3,11 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { firma, menu, widocznosc } from '../data/content';
-
-// Pozycje podstron wyłączonych w `widocznosc` nie pokazują się w menu
-const pozycjeMenu = menu.filter((pozycja) => !pozycja.tylkoGdy || widocznosc[pozycja.tylkoGdy]);
+import { useDaneStrony } from '../lib/daneStrony';
 
 export default function Navbar() {
+    // „Produkty" są w menu, gdy w panelu jest widoczny produkt, reszta według `widocznosc`
+    const { produkty } = useDaneStrony();
+    const widoczne = { ...widocznosc, produkty: produkty.length > 0 };
+    const pozycjeMenu = menu.filter((pozycja) => !pozycja.tylkoGdy || widoczne[pozycja.tylkoGdy]);
+
     // Stan przechowujący informację, czy menu mobilne jest otwarte
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 

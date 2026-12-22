@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { stawki, firma, kalkulator } from '../data/content';
+import { stawki as stawkiStartowe, firma, kalkulator } from '../data/content';
+import { useDaneStrony } from '../lib/daneStrony';
+import { brutto, kwota } from '../lib/cena';
 
 // Pokazujemy tylko suwaki, dla których jest stawka w `stawki`
-const suwaki = kalkulator.suwaki.filter((suwak) => typeof stawki[suwak.id] === 'number');
+const suwaki = kalkulator.suwaki.filter((suwak) => typeof stawkiStartowe[suwak.id] === 'number');
 
 // Górna granica pola liczbowego – chroni przed przypadkowym wpisaniem absurdalnej liczby
 const LIMIT_POLA = 99999;
@@ -13,6 +15,8 @@ const LIMIT_POLA = 99999;
 const naLiczbe = (wartosc) => Number(wartosc) || 0;
 
 export default function KalkulatorWyceny() {
+    const { stawki } = useDaneStrony(); // stawki netto z panelu
+
     // Wartości trzymamy jako tekst, żeby dało się swobodnie wpisywać w pole liczbowe
     const [metraze, setMetraze] = useState(() =>
         Object.fromEntries(suwaki.map((suwak) => [suwak.id, String(suwak.start ?? 0)]))
@@ -50,9 +54,10 @@ export default function KalkulatorWyceny() {
         ustaw(id, cyfry === '' ? '' : String(Math.min(Number(cyfry), LIMIT_POLA)));
     };
 
-    const suma = suwaki.reduce((razem, suwak) => razem + naLiczbe(metraze[suwak.id]) * stawki[suwak.id], 0);
-
-    const sumaBrutto = Math.round(suma * (100 + kalkulator.vatProcent) / 100);
+    // Liczymy w groszach, żeby stawki typu 8,50 zł nie dawały błędów zaokrągleń
+    const sumaGrosze = suwaki.reduce((razem, suwak) => razem + naLiczbe(metraze[suwak.id]) * Math.round(stawki[suwak.id] * 100), 0);
+    const suma = Math.round(sumaGrosze / 100);
+    const sumaBrutto = Math.round(brutto(sumaGrosze) / 100);
 
     const wybrane = suwaki.filter((suwak) => naLiczbe(metraze[suwak.id]) > 0);
     const opisMetrazu = wybrane.map((suwak) => `${suwak.nazwa} ${naLiczbe(metraze[suwak.id])} ${suwak.jednostka}`).join(', ');
@@ -90,7 +95,7 @@ export default function KalkulatorWyceny() {
                                 >
                                     <div className="flex justify-between items-center gap-4 mb-2">
                                         <label htmlFor={`suwak-${suwak.id}`} className="font-semibold text-gray-800">
-                                            {suwak.nazwa} ({stawki[suwak.id]} zł/{suwak.jednostka} {kalkulator.podpisStawki})
+                                            {suwak.nazwa} ({kwota(Math.round(stawki[suwak.id] * 100))} zł/{suwak.jednostka} {kalkulator.podpisStawki})
                                         </label>
                                         <div className="flex items-center gap-1.5 shrink-0">
                                             <input

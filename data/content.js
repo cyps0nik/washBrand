@@ -3,6 +3,8 @@
 // Zmieniasz tekst w cudzysłowach. Nie usuwaj przecinków, nawiasów ani nazw
 // przed dwukropkiem (np. "nazwa:"), bo strona przestanie działać.
 // Pola z "TODO" to dane przykładowe – trzeba je podmienić na prawdziwe.
+//
+// Produktów, zdjęć realizacji i cen usług NIE zmienia się tutaj, tylko w panelu: /admin
 // =====================================================================
 
 export const firma = {
@@ -30,9 +32,8 @@ export const dostepnosc = {
 
 // Włączniki części strony: true = widać, false = ukryte (nic nie trzeba kasować).
 // Włączaj dopiero, gdy niżej w tym pliku są PRAWDZIWE dane, bo teraz są tam przykłady.
+// Produkty i galeria nie mają włącznika: pokazują się same, gdy coś dodasz w panelu (/admin).
 export const widocznosc = {
-    galeria: false,     // sekcja „Nasze realizacje" (dane: `galeria`)
-    produkty: false,    // podstrona /produkty (dane: `produkty`); wyłączona = „nie znaleziono"
     wspolpraca: false,  // podstrona /wspolpraca (dane: `zaufaliNam`); wyłączona = „nie znaleziono"
     // Podstrony usług (dane: `podstrona` w `uslugi`). Każdą włączasz osobno, gdy ma prawdziwą treść.
     // Bez wpisanego pola "wstep" podstrona i tak się nie pojawi.
@@ -55,7 +56,7 @@ export const menu = [
     { id: "uslugi", nazwa: "Usługi", link: "/#uslugi" },
     { id: "kalkulator", nazwa: "Kalkulator", link: "/#kalkulator" },
     { id: "wycena", nazwa: "Wycena", link: "/#formularz" },
-    // Te dwie pozycje pokażą się dopiero po włączeniu podstron w `widocznosc` poniżej
+    // „Produkty" pokażą się, gdy w panelu jest widoczny produkt, a „Współpraca" po włączeniu w `widocznosc`
     { id: "produkty", nazwa: "Produkty", link: "/produkty", tylkoGdy: "produkty" },
     { id: "wspolpraca", nazwa: "Współpraca", link: "/wspolpraca", tylkoGdy: "wspolpraca" },
     { id: "kontakt", nazwa: "Kontakt", link: "/#kontakt" }
@@ -74,7 +75,7 @@ export const seo = {
 export const kontakt = {
     naglowek: "Gotowy na lśniącą kostkę, elewację i czyste panele?",
     opis: "Zadzwoń do nas lub napisz, aby umówić się na bezpłatną wycenę.",
-    // Wyłączone, dopóki podstrona /produkty jest ukryta. Poprzedni tekst:
+    // Opcjonalne dodatkowe zdanie. Poprzedni tekst:
     // "Zakup naszych produktów możliwy jest również bezpośrednio przez telefon."
     dopisek: "",
     przyciskEmail: "Napisz do nas"
@@ -117,12 +118,14 @@ export const hero = {
 //   pytania: [{ id: "p1", pytanie: "...", odpowiedz: "..." }],
 //   zdjecia: [{ id: "z1", plik: "/zdjecia/podjazd-po.jpg", opis: "Czysty podjazd po myciu" }]
 // Zmieniając "adres", zmieniasz link do podstrony: same małe litery, cyfry i myślniki.
+//
+// Usługi z kalkulatora (kostka, elewacja, panele) mają cenę z panelu, dlatego nie ma jej tutaj.
+// Pole "cena" wpisuj tylko przy usłudze bez stawki, np. „wycena indywidualna".
 export const uslugi = [
     {
         id: "kostka",
         nazwa: "Mycie kostki brukowej",
         opis: "Usuwamy mech, glony i ciężkie zabrudzenia z chodników, podjazdów i placów.",
-        cena: "od 9,84 zł/m² brutto (8 zł netto)",
         ikona: "🧹",
         // TODO: treść od właściciela. Puste pola nie pokazują się na stronie.
         podstrona: {
@@ -142,7 +145,6 @@ export const uslugi = [
         id: "elewacja",
         nazwa: "Czyszczenie elewacji",
         opis: "Mycie ciśnieniowe i chemiczne elewacji budynków jedno i wielorodzinnych.",
-        cena: "od 14,76 zł/m² brutto (12 zł netto)",
         ikona: "🏠",
         // TODO: treść od właściciela. Puste pola nie pokazują się na stronie.
         podstrona: {
@@ -162,7 +164,6 @@ export const uslugi = [
         id: "panele",
         nazwa: "Mycie paneli fotowoltaicznych",
         opis: "Bezpieczne mycie wodą demineralizowaną, co pozwala przywrócić maksymalną wydajność instalacji bez ryzyka smug i zarysowań.",
-        cena: "od 14,76 zł/szt. brutto (12 zł netto)",
         ikona: "💧",
         // TODO: treść od właściciela. Puste pola nie pokazują się na stronie.
         podstrona: {
@@ -224,37 +225,29 @@ export const uslugiSekcja = {
 export const uslugiPrzyciski = {
     wycen: "Wyceń w kalkulatorze",
     zapytaj: "Zapytaj o wycenę",
-    wiecej: "Więcej o usłudze"   // link na karcie, widoczny po włączeniu podstrony
+    wiecej: "Więcej o usłudze",  // link na karcie, widoczny po włączeniu podstrony
+    // Wzór ceny na karcie. Kwoty i jednostkę strona wstawia sama w miejsce nawiasów { }.
+    cenaWzor: "od {brutto} zł/{jednostka} brutto ({netto} zł netto)"
 };
 
-// TODO: dane przykładowe (zdjęcia z picsum, ceny i nazwy produktów). Podstrona wyłączona w `widocznosc`.
-export const produkty = [
-    {
-        id: "p1",
-        nazwa: "Środek do mycia kostki XYZ Pro",
-        opis: "Profesjonalny preparat usuwający głębokie zabrudzenia, mech i glony. Bezpieczny dla wszystkich rodzajów betonu. Pojemność: 5L.",
-        cena: "89 zł",
-        dostepnosc: true,
-        // Zdjęcie: link zewnętrzny albo plik z folderu public, np. "/zdjecia/produkt-1.jpg"
-        zdjecie: "https://picsum.photos/seed/chemia1/400/400"
-    },
-    {
-        id: "p2",
-        nazwa: "Impregnator do kostki ABC",
-        opis: "Zaawansowana ochrona przed wchłanianiem wody i brudu. Zapewnia ochronę na minimum 3 lata. Pojemność: 10L.",
-        cena: "149 zł",
-        dostepnosc: true,
-        zdjecie: "https://picsum.photos/seed/chemia2/400/400"
-    },
-    {
-        id: "p3",
-        nazwa: "Pianka aktywna do elewacji",
-        opis: "Wydajny środek do mycia ciśnieniowego fasad budynków. Skutecznie usuwa sadzę i kurz. Pojemność: 5L.",
-        cena: "110 zł",
-        dostepnosc: false, // false = produkt chwilowo niedostępny
-        zdjecie: "https://picsum.photos/seed/chemia3/400/400"
-    }
-];
+// Teksty podstrony „Produkty". Same produkty dodaje się w panelu (/admin);
+// bez widocznego produktu podstrony nie ma („nie znaleziono").
+export const produktySekcja = {
+    naglowek: "Nasze produkty",
+    opis: "Sprawdzona chemia i preparaty, których sami używamy na co dzień podczas realizacji zleceń.",
+    opisSeo: "Profesjonalne środki czyszczące i impregnaty do kostki brukowej oraz elewacji.",
+    jakZamawiac: "Jak zamawiać?",
+    jakZamawiacOpis: "Zadzwoń albo wybierz „Zapytaj o produkt” przy wybranym produkcie. Oddzwonimy i przygotujemy zamówienie do odbioru lub ustalimy szczegóły dostawy.",
+    dostepny: "Dostępny",
+    niedostepny: "Chwilowo brak",
+    zadzwon: "Zadzwoń",
+    zapytaj: "Zapytaj o produkt",
+    blad: "Nie udało się wczytać produktów. Odśwież stronę albo zadzwoń:",
+    // Okienko „Zapytaj o produkt"
+    poleWiadomosc: "Wiadomość (opcjonalnie)",
+    przykladWiadomosc: "np. potrzebuję 2 sztuki, odbiór w Uniejowie",
+    wyslij: "Wyślij pytanie"
+};
 
 export const dlaczegoMy = [
     {
@@ -283,28 +276,12 @@ export const dlaczegoMy = [
     },
 ];
 
-// TODO: zdjęcia przykładowe z picsum. Sekcja wyłączona w `widocznosc` do czasu prawdziwych realizacji.
-// Własne zdjęcia wrzuć do public/zdjecia/ i wpisz ścieżkę, np. "/zdjecia/podjazd-przed.jpg"
-export const galeria = [
-    {
-        id: "g1",
-        tytul: "Mycie zabrudzonej kostki brukowej",
-        zdjeciePrzed: "https://picsum.photos/seed/brudny1/800/600",
-        zdjeciePo: "https://picsum.photos/seed/czysty1/800/600"
-    },
-    {
-        id: "g2",
-        tytul: "Czyszczenie jasnej elewacji",
-        zdjeciePrzed: "https://picsum.photos/seed/brudny2/800/600",
-        zdjeciePo: "https://picsum.photos/seed/czysty2/800/600"
-    },
-    {
-        id: "g3",
-        tytul: "Usuwanie mchu z tarasu",
-        zdjeciePrzed: "https://picsum.photos/seed/brudny3/800/600",
-        zdjeciePo: "https://picsum.photos/seed/czysty3/800/600"
-    }
-];
+// Teksty sekcji ze zdjęciami przed/po. Zdjęcia dodaje się w panelu (/admin);
+// bez nich sekcja się nie pokazuje.
+export const galeriaSekcja = {
+    naglowek: "Nasze realizacje",
+    opis: "Najlepszym dowodem naszej skuteczności są efekty. Zobacz różnicę."
+};
 
 export const faq = [
     {
@@ -358,16 +335,16 @@ export const opinieSekcja = {
     linkTekst: "Zobacz więcej opinii"
 };
 
-// Stawki do kalkulatora orientacyjnej ceny (zgodne z cennikiem w `uslugi`).
-// Klucz = id usługi, wartość = zł NETTO za m² (panele: za sztukę). VAT dolicza kalkulator (`vatProcent` niżej).
-// Zmiana tutaj nie zmienia wyświetlanej ceny w `uslugi`, tam popraw netto i brutto ręcznie.
+// Stawki startowe: klucz = id usługi, wartość = zł NETTO za m² (panele: za sztukę).
+// Obowiązują, dopóki nikt nie zmieni ceny w panelu (/admin). Potem na karcie usługi i w kalkulatorze
+// liczy się cena z panelu. VAT strona dolicza sama (`vatProcent` niżej).
 export const stawki = {
     kostka: 8,
     elewacja: 12,
     panele: 12
 };
 
-// Teksty kalkulatora ceny (sekcja z suwakami). Ceny ustawiasz wyżej w `stawki`.
+// Teksty kalkulatora ceny (sekcja z suwakami). Ceny zmienia się w panelu (/admin).
 export const kalkulator = {
     etykieta: "Szybka estymacja",
     naglowek: "Oblicz szacunkowy koszt usługi",
@@ -414,15 +391,15 @@ export const formularz = {
     sukcesNaglowek: "Dziękujemy za kontakt!",
     sukcesOpis: "Otrzymaliśmy Twoje zapytanie. Oddzwonimy w ciągu 2 godzin.",
     sukcesPilne: "Pilne? Zadzwoń:",
-    klauzulaRodo: "Administratorem Twoich danych jest Eco-Power. Podane dane wykorzystamy tylko do przygotowania wyceny i kontaktu w tej sprawie. Szczegóły i Twoje prawa:",
+    klauzulaRodo: "Administratorem Twoich danych jest Eco-Power. Podane dane wykorzystamy tylko do odpowiedzi na zapytanie i kontaktu w tej sprawie. Szczegóły i Twoje prawa:",
     linkPolityka: "polityka prywatności",
     bladBrakDanych: "Podaj numer telefonu, żebyśmy mogli oddzwonić.",
     bladTelefon: "Numer telefonu wygląda na niepełny albo błędny. Sprawdź go, proszę.",
     bladZaDlugie: "Wpisany tekst jest za długi. Skróć go, proszę.",
+    bladZaDuzo: "Wysłano już kilka zgłoszeń z tego łącza. Zadzwoń do nas, chętnie pomożemy:",
     bladZaSzybko: "Sprawdź dane i kliknij przycisk wysyłania jeszcze raz.",
-    // Pod tymi dwoma komunikatami strona sama pokazuje przycisk z numerem telefonu
-    bladWysylki: "Nie udało się wysłać zgłoszenia. Zadzwoń do nas, chętnie pomożemy:",
-    bladNiedostepny: "Formularz chwilowo nie działa. Zadzwoń do nas, chętnie pomożemy:"
+    // Pod tym komunikatem (i pod „Wysłano już kilka zgłoszeń") strona sama pokazuje przycisk z numerem telefonu
+    bladWysylki: "Nie udało się wysłać zgłoszenia. Zadzwoń do nas, chętnie pomożemy:"
 };
 
 // Polityka prywatności (podstrona /polityka-prywatnosci).
@@ -432,16 +409,16 @@ export const formularz = {
 // dostawca maili) trzeba zaktualizować treść.
 export const politykaPrywatnosci = {
     tytul: "Polityka prywatności",
-    aktualizacja: "1 listopada 2026", // data ostatniej zmiany tej polityki
+    aktualizacja: "22 grudnia 2026", // data ostatniej zmiany tej polityki
     wstep: "Poniżej wyjaśniamy, jakie dane osobowe zbieramy przez tę stronę, w jakim celu i jakie masz prawa. Stosujemy przepisy RODO (rozporządzenie UE 2016/679).",
     sekcje: [
         {
             id: "zakres",
             naglowek: "Jakie dane zbieramy",
             akapity: [
-                "Przez formularz wyceny zbieramy: imię lub imię i nazwisko, numer telefonu oraz – jeśli je podasz – miejscowość, orientacyjny metraż i dodatkowe uwagi.",
+                "Przez formularz wyceny i pytania o produkty zbieramy numer telefonu oraz – jeśli je podasz – imię lub imię i nazwisko, miejscowość, orientacyjny metraż, nazwę produktu i treść wiadomości.",
                 "Jeśli dzwonisz, piszesz e-mail lub wiadomość (np. przez WhatsApp), przetwarzamy dane, które sam nam przekażesz w tej rozmowie.",
-                "Serwer, na którym działa strona, automatycznie zapisuje techniczne dane o wizytach (np. adres IP, rodzaj przeglądarki, czas wejścia) w celu zapewnienia bezpieczeństwa i działania strony."
+                "Serwer, na którym działa strona, automatycznie zapisuje techniczne dane o wizytach (np. adres IP, rodzaj przeglądarki, czas wejścia) w celu zapewnienia bezpieczeństwa i działania strony. Przy wysłaniu formularza zapisujemy adres IP osobno, najdłużej na dwie doby, żeby chronić stronę przed spamem."
             ]
         },
         {
@@ -459,7 +436,7 @@ export const politykaPrywatnosci = {
             naglowek: "Komu przekazujemy dane",
             akapity: [
                 "Nie sprzedajemy danych i nie przekazujemy ich innym firmom w celach marketingowych.",
-                "Dane mogą trafić do dostawców usług, z których korzystamy przy prowadzeniu strony i kontaktu: Cloudflare, Inc. (hosting strony i wysyłka wiadomości z formularza na naszą skrzynkę) oraz dostawca naszej poczty e-mail. Przetwarzają one dane wyłącznie na nasze zlecenie.",
+                "Dane mogą trafić do dostawców usług, z których korzystamy przy prowadzeniu strony i kontaktu: Cloudflare, Inc. (hosting strony, baza, w której zapisujemy zapytania, i wysyłka wiadomości z formularza na naszą skrzynkę) oraz dostawca naszej poczty e-mail. Przetwarzają one dane wyłącznie na nasze zlecenie.",
                 "Cloudflare ma siedzibę w USA, więc dane mogą być przekazywane poza Europejski Obszar Gospodarczy. Odbywa się to na podstawie mechanizmów przewidzianych w RODO, takich jak standardowe klauzule umowne zatwierdzone przez Komisję Europejską.", // TODO: sprawdzić w umowie powierzenia (DPA) Cloudflare
                 "Jeśli piszesz do nas przez WhatsApp, Facebooka lub Instagram, dane przetwarza także operator tej usługi (Meta) na własnych zasadach.",
                 "Jeśli odtworzysz film na stronie, dane techniczne otrzymuje Google (YouTube) – szczegóły w sekcji o plikach cookies."
@@ -485,7 +462,7 @@ export const politykaPrywatnosci = {
             id: "cookies",
             naglowek: "Pliki cookies i analityka",
             akapity: [
-                "Strona nie używa plików cookies do śledzenia i nie wyświetla reklam.",
+                "Strona nie używa plików cookies do śledzenia i nie wyświetla reklam. Jedyny własny plik cookie służy do logowania właściciela do panelu i nie jest zapisywany u odwiedzających.",
                 "Linki do Facebooka, Instagrama i WhatsAppa prowadzą do zewnętrznych serwisów, które mają własne polityki prywatności.",
                 "Film na stronie pochodzi z YouTube i jest osadzony w trybie o podwyższonej prywatności (youtube-nocookie.com). Wczytuje się dopiero po kliknięciu przycisku odtwarzania; wcześniej strona nie łączy się z YouTube. Po kliknięciu Google (operator YouTube) otrzymuje dane techniczne, np. adres IP, może zapisać informacje na Twoim urządzeniu i przetwarza te dane na własnych zasadach."
             ],

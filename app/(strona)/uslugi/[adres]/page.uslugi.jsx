@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { firma, podstronyUslugTeksty as teksty } from '../../../data/content';
-import { adresStrony } from '../../../lib/adresStrony';
-import { adresPodstrony, uslugiZPodstrona } from '../../../lib/podstronyUslug';
+import { firma, podstronyUslugTeksty as teksty } from '../../../../data/content';
+import { adresStrony } from '../../../../lib/adresStrony';
+import CenaUslugi from '../../../../components/CenaUslugi';
+import { adresPodstrony, uslugiZPodstrona } from '../../../../lib/podstronyUslug';
 
 // Plik budowany tylko, gdy włączona jest choć jedna podstrona usługi (patrz next.config.mjs)
 export const dynamicParams = false;
@@ -78,7 +79,7 @@ export default async function UslugaPage({ params }) {
                 <h1 className="text-4xl font-extrabold text-gray-900 mt-4 mb-4">
                     {usluga.nazwa} – {firma.miejscowosc} i okolice
                 </h1>
-                <p className="text-xl font-bold text-blue-700 mb-8">{usluga.cena}</p>
+                <p className="text-xl font-bold text-blue-700 mb-8">{usluga.cena || <CenaUslugi id={usluga.id} />}</p>
 
                 <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-8 text-gray-700 leading-relaxed">
                     <p>{wstep}</p>

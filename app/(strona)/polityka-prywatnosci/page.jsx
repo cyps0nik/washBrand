@@ -1,4 +1,4 @@
-import { analityka, politykaPrywatnosci, firma } from '../../data/content';
+import { analityka, politykaPrywatnosci, firma } from '../../../data/content';
 
 export const metadata = {
     title: politykaPrywatnosci.tytul,

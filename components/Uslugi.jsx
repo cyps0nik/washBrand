@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { uslugi, uslugiSekcja, uslugiPrzyciski, kalkulator, stawki } from '../data/content';
 import { adresPodstrony, uslugiZPodstrona } from '../lib/podstronyUslug';
 import PrzyciskWycen from './PrzyciskWycen';
+import CenaUslugi from './CenaUslugi';
 
 // Usługi, które da się wycenić w kalkulatorze (mają suwak i stawkę)
 const wKalkulatorze = new Set(
@@ -26,7 +27,7 @@ export default function Uslugi() {
                             <h3 className="text-xl font-bold text-gray-900 mb-2">{usluga.nazwa}</h3>
                             <p className="text-gray-600 mb-6 flex-grow">{usluga.opis}</p>
                             <div className="font-bold text-blue-700 text-lg border-t border-slate-200 pt-4">
-                                {usluga.cena}
+                                {usluga.cena || <CenaUslugi id={usluga.id} />}
                             </div>
                             {wKalkulatorze.has(usluga.id) ? (
                                 <PrzyciskWycen id={usluga.id} className={klasaPrzycisku}>

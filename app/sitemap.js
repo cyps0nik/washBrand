@@ -4,11 +4,12 @@ import { adresPodstrony, uslugiZPodstrona } from '../lib/podstronyUslug';
 
 export const dynamic = 'force-static';
 
-// Mapa strony dla Google. /produkty, /wspolpraca i podstrony usług pojawiają się tylko po włączeniu w `widocznosc`.
+// Mapa strony dla Google. /wspolpraca i podstrony usług pojawiają się tylko po włączeniu w `widocznosc`,
+// a /produkty dopisuje Worker, gdy w panelu jest widoczny produkt.
 export default function sitemap() {
     return [
         { url: adresStrony, lastModified: new Date(), changeFrequency: 'monthly', priority: 1 },
-        ...['produkty', 'wspolpraca'].filter((nazwa) => widocznosc[nazwa]).map((nazwa) => (
+        ...['wspolpraca'].filter((nazwa) => widocznosc[nazwa]).map((nazwa) => (
             { url: `${adresStrony}/${nazwa}`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 }
         )),
         ...uslugiZPodstrona.map((usluga) => (

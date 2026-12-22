@@ -1,15 +1,15 @@
-import Hero from '../components/Hero';
-import Uslugi from '../components/Uslugi';
-import KalkulatorWyceny from '../components/KalkulatorWyceny';
-import DlaczegoMy from '../components/DlaczegoMy';
-import Film from '../components/Film';
-import Galeria from '../components/Galeria';
-import Opinie from '../components/Opinie';
-import FAQ from '../components/FAQ';
-import FormularzWyceny from '../components/FormularzWyceny';
-import Kontakt from '../components/Kontakt';
-import { firma, uslugi, seo } from '../data/content';
-import { adresStrony } from '../lib/adresStrony';
+import Hero from '../../components/Hero';
+import Uslugi from '../../components/Uslugi';
+import KalkulatorWyceny from '../../components/KalkulatorWyceny';
+import DlaczegoMy from '../../components/DlaczegoMy';
+import Film from '../../components/Film';
+import Galeria from '../../components/Galeria';
+import Opinie from '../../components/Opinie';
+import FAQ from '../../components/FAQ';
+import FormularzWyceny from '../../components/FormularzWyceny';
+import Kontakt from '../../components/Kontakt';
+import { firma, uslugi, seo } from '../../data/content';
+import { adresStrony } from '../../lib/adresStrony';
 
 export const metadata = {
     alternates: { canonical: '/' },
@@ -40,7 +40,6 @@ const jsonLd = {
         "name": "Usługi",
         "itemListElement": uslugi.map((usluga) => ({
             "@type": "Offer",
-            "description": usluga.cena,
             "itemOffered": { "@type": "Service", "name": usluga.nazwa, "description": usluga.opis }
         }))
     }
