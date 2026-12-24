@@ -61,7 +61,7 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 | `app/not-found.jsx` | Polska strona 404 (`strona404`); w eksporcie to `out/404.html` |
 | `lib/adresStrony.js` | Adres strony: `firma.adresStrony` → `http://localhost:3000` |
 | `lib/limityFormularza.js` | Limity długości pól, wspólne dla formularzy i Workera |
-| `lib/daneStrony.js` | Hook `useDaneStrony()`: produkty, galeria i stawki z panelu dla komponentów strony |
+| `lib/daneStrony.js` | Hooki z danymi z panelu: `useDaneStrony()` (stawki, galeria, skrót produktów) i `usePelneDane()` (wszystkie produkty z opisami, tylko sklep) |
 | `lib/useHash.js` | Tekst po `#` w adresie (ekrany panelu, otwarty produkt w sklepie) |
 | `lib/liczone.js`, `components/Licznik.jsx` | Lista liczonych kliknięć i skrypt, który je wysyła |
 | `lib/cena.js` | Ceny w groszach: odczyt, zapis słowny, VAT i napis na karcie usługi (wspólne dla strony i Workera) |
@@ -72,7 +72,7 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 | `public/panel-sw.js` | Service worker panelu: pokazuje powiadomienie o zapytaniu, także przy zamkniętym panelu |
 | `app/admin/`, `components/admin/` | Panel właściciela (client). Ekran jest w adresie, np. `#produkty/nowy`, żeby działał przycisk „wstecz”. Napisy panelu są w komponentach |
 | `migrations/` | Tabele bazy D1. Nigdy nie zmieniaj istniejącego pliku, dodawaj kolejny (`0002_…sql`) |
-| `app/(strona)/page.jsx` | Strona główna: Hero, Uslugi, KalkulatorWyceny, FormularzWyceny, Galeria, Film, DlaczegoMy, Opinie, FAQ, Kontakt; JSON-LD firmy (`HomeAndConstructionBusiness`, podtyp `LocalBusiness`) |
+| `app/(strona)/page.jsx` | Strona główna: Hero, Uslugi, KalkulatorWyceny, FormularzWyceny, Galeria, Film, ProduktyNaGlownej, DlaczegoMy, Opinie, FAQ, Kontakt; JSON-LD firmy (`HomeAndConstructionBusiness`, podtyp `LocalBusiness`) |
 | `worker/` | Worker: formularze (`POST /api/wycena`), API panelu (`/api/panel/*`), zdjęcia (`/media/*`) i dane wstawiane do stron. Do logów nie trafiają dane klienta |
 | `wrangler.jsonc`, `.node-version` | Konfiguracja Cloudflare (pliki z `out/`, trasy Workera, baza, magazyn zdjęć, codzienne sprzątanie) i wersja Node do builda |
 | `app/(strona)/produkty/page.jsx` | Podstrona `/produkty` (sklep bez koszyka): siatka zdjęć z ceną i „Zadzwoń”, szczegóły w oknie pod adresem `#produkt-<id>`; teksty z `produktySekcja` |
@@ -80,7 +80,7 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 | `app/(strona)/uslugi/[adres]/page.uslugi.jsx` | Podstrony usług (dane: `podstrona` w `uslugi`, napisy: `podstronyUslugTeksty`) – **wyłączone**; plik budowany tylko, gdy włączona jest choć jedna |
 | `lib/podstronyUslug.js` | Lista włączonych podstron usług (włącznik w `widocznosc.podstronyUslug` i niepusty `wstep`) |
 | `app/(strona)/polityka-prywatnosci/page.jsx` | Podstrona `/polityka-prywatnosci` (dane: `politykaPrywatnosci` + administrator z `firma`; akapity o statystykach zależne od `analityka.wlaczona`); link w stopce i pod formularzem |
-| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, numer telefonu na komputerach, poniżej `lg` menu rozwijane), PasekMobilny (przyklejony do dołu, telefony i tablety: „Zadzwoń" i wycena), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ListaProduktow + OknoProduktu + ZdjeciaProduktu (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
+| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, numer telefonu na komputerach, poniżej `lg` menu rozwijane), PasekMobilny (przyklejony do dołu, telefony i tablety: „Zadzwoń" i wycena), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ProduktyNaGlownej (4 najnowsze dostępne produkty; bez produktów ukryta), ListaProduktow + OknoProduktu + ZdjeciaProduktu (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
 | `public/` | Ikony/favicony i `site.webmanifest`; zdjęcia strony w `public/zdjecia/` |
 | `public/_headers`, `worker/naglowki.js` | Nagłówki bezpieczeństwa (CSP, HSTS i inne): pierwszy dla plików, drugi dla odpowiedzi Workera. **Zawsze zmieniaj oba** |
 | `scripts/zmniejsz-zdjecia.mjs` | Przygotowanie zdjęć (`npm run zdjecia`) |
@@ -118,6 +118,8 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - **Skąd strona bierze dane:** `run_worker_first` w `wrangler.jsonc` kieruje `/`, `/produkty`, `/uslugi/*` i `/sitemap.xml`
   przez Workera. Ten bierze gotowy HTML z `out/`, wpisuje ceny w elementy z `data-cena` i dokleja
   `<script id="dane-strony">` z JSON-em, który czyta `useDaneStrony()`. Bez tego skryptu hook pyta `/api/strona`.
+- **Dużo produktów:** pełną listę z opisami dostaje tylko `/produkty`. Inne strony i `/api/strona?skrot` mają `skrocDane()`:
+  4 produkty bez opisów i `ileProduktow`. Nowy komponent poza sklepem nie może zakładać, że `produkty` to cała lista.
 - **Awaria bazy nie wyłącza strony:** klient dostaje HTML ze stawkami startowymi z `content.js`.
 - **Brak widocznych produktów** = `/produkty` daje prawdziwe 404, bez pozycji w menu i w mapie strony.
   Galeria bez zdjęć się nie pokazuje.
@@ -210,6 +212,7 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - [x] Galeria przed/po (obok siebie), FAQ, Kontakt, „Dlaczego my"
 - [x] Panel właściciela `/admin`: produkty, zdjęcia przed/po, ceny usług, zapytania
 - [x] Powiadomienia na telefon o nowym zapytaniu, licznik kliknięć w panelu, nowy sklep, teksty bez obietnic (grudzień 2026)
+- [x] Pasek z najnowszymi produktami na stronie głównej, link do sklepu (grudzień 2026)
 - [ ] Powiadomienie sprawdzone na prawdziwym telefonie (dopiero po wdrożeniu, wymaga HTTPS)
 - [ ] Naprawa wszystkich `TODO` w danych; zdjęcia i produkty dodaje właściciel w panelu
 - [~] Formularz wyceny (Worker, Cloudflare Email Routing) – przetestowany na symulatorze, z klauzulą RODO; do włączenia po zakupie domeny
@@ -232,7 +235,9 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - [ ] Web Analytics w dniu startu (`docs/START.md`, kod gotowy, włącznik `analityka.wlaczona`)
 - [ ] Po starcie: komunikat sezonowy z prawdziwą treścią i terminem
 
-Odłożone (grudzień 2026): podstrony usług (kod gotowy, wyłączony), opinie dodawane w panelu.
+Odłożone (grudzień 2026): podstrony usług (kod gotowy, wyłączony), opinie dodawane w panelu oraz prostsze ceny usług:
+jedna cena brutto na liście i w kalkulatorze (dziś lista pokazuje brutto, a suwak netto), suma „od ok.”, netto małym drukiem,
+w panelu wpisywanie brutto. Przed wdrożeniem zapytać właściciela o okrągłe ceny brutto i minimalną kwotę zlecenia.
 
 Odrzucone: suwak przed/po i zdjęcie w formularzu (zamiast tego dopisek o wysłaniu zdjęcia przez WhatsApp).
 

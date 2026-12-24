@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useCallback, useRef } from 'react';
 import { firma, produktySekcja } from '../data/content';
-import { adresMiniatury, useDaneStrony } from '../lib/daneStrony';
+import { adresMiniatury, usePelneDane } from '../lib/daneStrony';
 import { useHash } from '../lib/useHash';
 import { kwota } from '../lib/cena';
 import Ikona from './Ikona';
@@ -15,7 +15,7 @@ const telefon = `tel:${firma.telefon.replace(/\s/g, '')}`;
 // Produkty jako siatka zdjęć z ceną. Otwarty produkt jest w adresie (/produkty#produkt-…),
 // więc „wstecz" zamyka okno, a link do konkretnego produktu można komuś wysłać.
 export default function ListaProduktow() {
-    const { produkty, gotowe, blad } = useDaneStrony();
+    const { produkty, gotowe, blad } = usePelneDane();
     const hash = useHash();
     const otwartyZListy = useRef(false);
     const wybrany = produkty.find((produkt) => `produkt-${produkt.id}` === hash);

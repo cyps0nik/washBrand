@@ -4,6 +4,7 @@ import KalkulatorWyceny from '../../components/KalkulatorWyceny';
 import DlaczegoMy from '../../components/DlaczegoMy';
 import Film from '../../components/Film';
 import Galeria from '../../components/Galeria';
+import ProduktyNaGlownej from '../../components/ProduktyNaGlownej';
 import Opinie from '../../components/Opinie';
 import FAQ from '../../components/FAQ';
 import FormularzWyceny from '../../components/FormularzWyceny';
@@ -59,6 +60,7 @@ export default function Home() {
             <FormularzWyceny />
             <Galeria />
             <Film />
+            <ProduktyNaGlownej />
             <DlaczegoMy />
             <Opinie />
             <FAQ />

@@ -2,7 +2,7 @@
 // a Worker dokleja do niego aktualne dane, żeby były od razu, bez dodatkowego pobierania.
 
 import { cenaUslugi } from '../lib/cena.js';
-import { daneStrony } from './baza.js';
+import { daneStrony, skrocDane } from './baza.js';
 
 // Bez „304 Not Modified”: treść zależy też od bazy, a nie tylko od pliku
 function plik(request, env, adres = request.url) {
@@ -30,7 +30,7 @@ function daneProduktow(produkty, adres) {
             item: {
                 '@type': 'Product',
                 name: p.nazwa,
-                ...(p.opis && { description: p.opis }),
+                ...(p.opis && { description: p.opis.slice(0, 300) }),
                 image: p.zdjecia.map((id) => `${adres}/media/${id}.jpg`),
                 offers: {
                     '@type': 'Offer',
@@ -64,11 +64,12 @@ export async function stronaHtml(request, env, pathname) {
         return plik(request, env, new URL('/nie-ma-produktow', request.url));
     }
 
+    const sklep = pathname === '/produkty';
     return new HTMLRewriter()
         .on('head', {
             element(head) {
-                head.append(`<script type="application/json" id="dane-strony">${doSkryptu(dane)}</script>`, { html: true });
-                if (pathname === '/produkty') head.append(naglowekProduktow(dane.produkty, new URL(request.url).origin), { html: true });
+                head.append(`<script type="application/json" id="dane-strony">${doSkryptu(sklep ? dane : skrocDane(dane))}</script>`, { html: true });
+                if (sklep) head.append(naglowekProduktow(dane.produkty, new URL(request.url).origin), { html: true });
             },
         })
         .on('[data-cena]', {

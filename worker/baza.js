@@ -1,6 +1,7 @@
 // Wspólne funkcje bazy: dane strony, limity prób i codzienne sprzątanie.
 
 import { stawki as stawkiStartowe } from '../data/content.js';
+import { ILE_NA_GLOWNEJ } from '../lib/produktyNaGlownej.js';
 
 const DOBA = 24 * 60 * 60_000;
 
@@ -33,6 +34,14 @@ export async function daneStrony(env) {
         stawki: polaczStawki(ceny.results),
     };
 }
+
+// Wersja dla stron poza sklepem: bez opisów i z kilkoma produktami, żeby duży sklep nie spowalniał strony głównej
+export const skrocDane = (dane) => ({
+    ...dane,
+    skrot: true,
+    ileProduktow: dane.produkty.length,
+    produkty: dane.produkty.slice(0, ILE_NA_GLOWNEJ).map(({ id, nazwa, cena, dostepny, zdjecia }) => ({ id, nazwa, cena, dostepny, zdjecia: zdjecia.slice(0, 1) })),
+});
 
 export function adresIp(request) {
     const ip = request.headers.get('CF-Connecting-IP') || 'lokalnie';

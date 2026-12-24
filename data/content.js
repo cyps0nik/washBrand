@@ -232,10 +232,12 @@ export const uslugiPrzyciski = {
 
 // Teksty podstrony „Produkty". Same produkty dodaje się w panelu (/admin);
 // bez widocznego produktu podstrony nie ma („nie znaleziono").
+// Nagłówek i opis są też nad paskiem z najnowszymi produktami na stronie głównej.
 export const produktySekcja = {
     naglowek: "Nasze produkty",
     opis: "Sprawdzona chemia i preparaty, których sami używamy na co dzień podczas realizacji zleceń.",
     opisSeo: "Profesjonalne środki czyszczące i impregnaty do kostki brukowej oraz elewacji.",
+    zobaczWszystkie: "Zobacz wszystkie produkty",  // przycisk na stronie głównej; liczbę produktów strona dopisuje sama
     jakZamawiac: "Jak zamawiać?",
     jakZamawiacOpis: "Zadzwoń albo otwórz produkt i wybierz „Zapytaj o produkt”. Oddzwonimy i przygotujemy zamówienie do odbioru lub ustalimy szczegóły dostawy.",
     dostepny: "Dostępny",
