@@ -65,7 +65,7 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 | `lib/useHash.js` | Tekst po `#` w adresie (ekrany panelu, otwarty produkt w sklepie) |
 | `lib/liczone.js`, `components/Licznik.jsx` | Lista liczonych kliknięć i skrypt, który je wysyła |
 | `lib/cena.js` | Ceny w groszach: odczyt, zapis słowny, VAT i napis na karcie usługi (wspólne dla strony i Workera) |
-| `lib/tekst.js` | `bezSierotek()`: jednoliterowe słowa nie zostają na końcu wiersza |
+| `lib/tekst.js` | `bezSierotek()`: jednoliterowe słowa nie zostają na końcu wiersza; `odmien()`: „1 produkt, 2 produkty, 5 produktów” |
 | `components/klasy.js` | Wspólny wygląd przycisków, pól i nagłówków strony (panel ma własny w `components/admin/wspolne.jsx`) |
 | `components/Podjazd.jsx`, `WzorKostki.jsx`, `Powierzchnia.jsx`, `Ikona.jsx` | Rysunki SVG: podjazd w trakcie mycia w hero, powierzchnia przy każdej usłudze (dobierana po `id`), ikony. Bez emoji |
 | `lib/apiPanelu.js`, `lib/zdjecia.js`, `lib/powiadomienia.js` | Tylko panel: połączenie z API, zmniejszanie zdjęć w przeglądarce (JPG do 1400 px i miniatura 720 px, bez GPS), włączanie powiadomień |
@@ -75,12 +75,12 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 | `app/(strona)/page.jsx` | Strona główna: Hero, Uslugi, KalkulatorWyceny, FormularzWyceny, Galeria, Film, ProduktyNaGlownej, DlaczegoMy, Opinie, FAQ, Kontakt; JSON-LD firmy (`HomeAndConstructionBusiness`, podtyp `LocalBusiness`) |
 | `worker/` | Worker: formularze (`POST /api/wycena`), API panelu (`/api/panel/*`), zdjęcia (`/media/*`) i dane wstawiane do stron. Do logów nie trafiają dane klienta |
 | `wrangler.jsonc`, `.node-version` | Konfiguracja Cloudflare (pliki z `out/`, trasy Workera, baza, magazyn zdjęć, codzienne sprzątanie) i wersja Node do builda |
-| `app/(strona)/produkty/page.jsx` | Podstrona `/produkty` (sklep bez koszyka): siatka zdjęć z ceną i „Zadzwoń”, szczegóły w oknie pod adresem `#produkt-<id>`; teksty z `produktySekcja` |
+| `app/(strona)/produkty/page.jsx` | Podstrona `/produkty` (sklep bez koszyka): siatka zdjęć z ceną i „Zadzwoń”, szczegóły w oknie pod adresem `#produkt-<id>`, wybrana kategoria w `?kategoria=<id>`; teksty z `produktySekcja` |
 | `app/(strona)/wspolpraca/page.wspolpraca.jsx` | Podstrona `/wspolpraca` (dane: `zaufaliNam`) – **wyłączona** w `widocznosc`: nie powstaje w buildzie, 404 |
 | `app/(strona)/uslugi/[adres]/page.uslugi.jsx` | Podstrony usług (dane: `podstrona` w `uslugi`, napisy: `podstronyUslugTeksty`) – **wyłączone**; plik budowany tylko, gdy włączona jest choć jedna |
 | `lib/podstronyUslug.js` | Lista włączonych podstron usług (włącznik w `widocznosc.podstronyUslug` i niepusty `wstep`) |
 | `app/(strona)/polityka-prywatnosci/page.jsx` | Podstrona `/polityka-prywatnosci` (dane: `politykaPrywatnosci` + administrator z `firma`; akapity o statystykach zależne od `analityka.wlaczona`); link w stopce i pod formularzem |
-| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, numer telefonu na komputerach, poniżej `lg` menu rozwijane), PasekMobilny (przyklejony do dołu, telefony i tablety: „Zadzwoń" i wycena), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ProduktyNaGlownej (4 najnowsze dostępne produkty; bez produktów ukryta), ListaProduktow + OknoProduktu + ZdjeciaProduktu (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
+| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, numer telefonu na komputerach, poniżej `lg` menu rozwijane), PasekMobilny (przyklejony do dołu, telefony i tablety: „Zadzwoń" i wycena), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ProduktyNaGlownej (4 najnowsze dostępne produkty; bez produktów ukryta), ListaProduktow + KategorieSklepu + OknoProduktu + ZdjeciaProduktu (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
 | `public/` | Ikony/favicony i `site.webmanifest`; zdjęcia strony w `public/zdjecia/` |
 | `public/_headers`, `worker/naglowki.js` | Nagłówki bezpieczeństwa (CSP, HSTS i inne): pierwszy dla plików, drugi dla odpowiedzi Workera. **Zawsze zmieniaj oba** |
 | `scripts/zmniejsz-zdjecia.mjs` | Przygotowanie zdjęć (`npm run zdjecia`) |
@@ -120,6 +120,9 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
   `<script id="dane-strony">` z JSON-em, który czyta `useDaneStrony()`. Bez tego skryptu hook pyta `/api/strona`.
 - **Dużo produktów:** pełną listę z opisami dostaje tylko `/produkty`. Inne strony i `/api/strona?skrot` mają `skrocDane()`:
   4 produkty bez opisów i `ileProduktow`. Nowy komponent poza sklepem nie może zakładać, że `produkty` to cała lista.
+- **Kategorie** wymyśla właściciel w panelu (`#produkty/kategorie` albo pole przy produkcie); nie wpisuj ich w kodzie ani w `content.js`.
+  Produkt ma najwyżej jedną, trzyma jej `id` w kolumnie `kategoria`. Sklep pokazuje tylko kategorie z widocznymi produktami, alfabetycznie,
+  a produkty bez kategorii pod „Pozostałe”. Przy jednej grupie wyboru nie ma. „Wszystkie” i „Pozostałe” to nazwy zastrzeżone.
 - **Awaria bazy nie wyłącza strony:** klient dostaje HTML ze stawkami startowymi z `content.js`.
 - **Brak widocznych produktów** = `/produkty` daje prawdziwe 404, bez pozycji w menu i w mapie strony.
   Galeria bez zdjęć się nie pokazuje.
@@ -129,7 +132,8 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
   co panel robi sam przy otwarciu „Zapytań”. Martwe adresy (404/410) kasują się same. Działa tylko przez HTTPS lub localhost.
 - **Licznik:** tabela `klikniecia` to dzienne sumy bez danych o osobie; każdy rodzaj raz na wejście. Nowy rodzaj dopisz
   w `lib/liczone.js` i w polityce prywatności.
-- **Brak nowych tabel** (wdrożony kod przed `npm run baza`) nie psuje strony, formularza ani panelu.
+- **Brak nowych tabel i kolumn** (wdrożony kod przed `npm run baza`) nie psuje strony, formularza ani panelu. Dlatego zapytania
+  o produkty biorą `SELECT *`, a kategoria zapisuje się osobnym poleceniem, tylko gdy panel ją przyśle.
 - **Ceny:** w bazie zawsze w groszach. Usługi netto (VAT dolicza strona), produkty brutto.
 - **Logowanie:** jedno hasło dla dwóch osób, podpisane ciasteczko na 60 dni, blokada po 8 błędnych próbach na 15 minut.
   Zmiana hasła wylogowuje wszystkich. Każda zmiana w API wymaga nagłówka `X-Panel: 1` (ochrona przed CSRF).
@@ -214,6 +218,7 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - [x] Panel właściciela `/admin`: produkty, zdjęcia przed/po, ceny usług, zapytania
 - [x] Powiadomienia na telefon o nowym zapytaniu, licznik kliknięć w panelu, nowy sklep, teksty bez obietnic (grudzień 2026)
 - [x] Pasek z najnowszymi produktami na stronie głównej, link do sklepu (grudzień 2026)
+- [x] Kategorie produktów dodawane w panelu, wybór kategorii w sklepie (grudzień 2026)
 - [ ] Powiadomienie sprawdzone na prawdziwym telefonie (dopiero po wdrożeniu, wymaga HTTPS)
 - [ ] Naprawa wszystkich `TODO` w danych; zdjęcia i produkty dodaje właściciel w panelu
 - [~] Formularz wyceny (Worker, Cloudflare Email Routing) – przetestowany na symulatorze, z klauzulą RODO; do włączenia po zakupie domeny

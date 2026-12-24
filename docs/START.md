@@ -14,6 +14,7 @@ Wyślij ją po uruchomieniu strony. Hasło podaj przez telefon albo osobiście, 
 >    głównego”. iPhone (Safari): przycisk udostępniania → „Do ekranu początkowego”.
 > 3. **Produkty:** „Dodaj”, zrób zdjęcie albo wybierz z galerii, wpisz nazwę, cenę i opis, zapisz. Produkt od razu jest na
 >    stronie. Gdy się skończy, wyłącz „Dostępny”.
+>    Produkty możesz pogrupować: **Produkty → Kategorie**. Nazwy wymyślasz sam, a klient wybiera je w sklepie.
 > 4. **Galeria:** zdjęcia przed i po, z tego samego miejsca.
 > 5. **Ceny:** wpisujesz netto, VAT dolicza się sam. Kalkulator na stronie też się zmieni.
 > 6. **Zapytania:** wiadomości ze strony. Jednym dotknięciem oddzwaniasz.

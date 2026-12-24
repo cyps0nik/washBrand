@@ -20,7 +20,8 @@ const bezPamieci = (odpowiedz) => {
 };
 
 // Opis produktów dla Google: nazwa, cena i dostępność
-function daneProduktow(produkty, adres) {
+function daneProduktow({ produkty, kategorie }, adres) {
+    const nazwyKategorii = Object.fromEntries(kategorie.map((k) => [k.id, k.nazwa]));
     return {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
@@ -30,6 +31,7 @@ function daneProduktow(produkty, adres) {
             item: {
                 '@type': 'Product',
                 name: p.nazwa,
+                ...(nazwyKategorii[p.kategoria] && { category: nazwyKategorii[p.kategoria] }),
                 ...(p.opis && { description: p.opis.slice(0, 300) }),
                 image: p.zdjecia.map((id) => `${adres}/media/${id}.jpg`),
                 offers: {
@@ -47,10 +49,10 @@ function daneProduktow(produkty, adres) {
 // `<` w opisie nie może zamknąć znacznika <script>
 const doSkryptu = (dane) => JSON.stringify(dane).replace(/</g, '\\u003c');
 
-function naglowekProduktow(produkty, adres) {
-    // Pierwsze zdjęcia zaczynają się pobierać, zanim wczyta się reszta strony
-    const zdjecia = produkty.slice(0, 2).map((p) => `<link rel="preload" as="image" href="/media/${p.zdjecia[0]}-m.jpg" fetchpriority="high">`);
-    return `${zdjecia.join('')}<script type="application/ld+json">${doSkryptu(daneProduktow(produkty, adres))}</script>`;
+function naglowekProduktow(dane, { origin, searchParams }) {
+    // Pierwsze zdjęcia zaczynają się pobierać, zanim wczyta się reszta strony. W wybranej kategorii pierwsze są inne.
+    const zdjecia = dane.produkty.slice(0, searchParams.has('kategoria') ? 0 : 2).map((p) => `<link rel="preload" as="image" href="/media/${p.zdjecia[0]}-m.jpg" fetchpriority="high">`);
+    return `${zdjecia.join('')}<script type="application/ld+json">${doSkryptu(daneProduktow(dane, origin))}</script>`;
 }
 
 export async function stronaHtml(request, env, pathname) {
@@ -69,7 +71,7 @@ export async function stronaHtml(request, env, pathname) {
         .on('head', {
             element(head) {
                 head.append(`<script type="application/json" id="dane-strony">${doSkryptu(sklep ? dane : skrocDane(dane))}</script>`, { html: true });
-                if (sklep) head.append(naglowekProduktow(dane.produkty, new URL(request.url).origin), { html: true });
+                if (sklep) head.append(naglowekProduktow(dane, new URL(request.url)), { html: true });
             },
         })
         .on('[data-cena]', {

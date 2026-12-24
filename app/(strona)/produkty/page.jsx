@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { firma, produktySekcja, seo } from '../../../data/content';
 import Ikona from '../../../components/Ikona';
 import ListaProduktow from '../../../components/ListaProduktow';
@@ -26,7 +27,10 @@ export default function ProduktyPage() {
                 <h1 className="text-4xl lg:text-5xl font-bold text-grafit">{produktySekcja.naglowek}</h1>
                 <p className="mt-3 mb-8 lg:mb-12 text-lg text-grafit-jasny max-w-prose">{produktySekcja.opis}</p>
 
-                <ListaProduktow />
+                {/* Suspense, bo lista czyta kategorię z adresu, a tej przy budowaniu strony nie znamy */}
+                <Suspense fallback={<div className="h-64" aria-busy="true" />}>
+                    <ListaProduktow />
+                </Suspense>
 
                 {/* Informacja o sposobie zamawiania */}
                 <div className="mt-14 pt-8 border-t border-fuga max-w-2xl">

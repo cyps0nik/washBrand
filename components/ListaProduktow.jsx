@@ -1,12 +1,14 @@
 "use client";
 
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useRef } from 'react';
 import { firma, produktySekcja } from '../data/content';
 import { adresMiniatury, usePelneDane } from '../lib/daneStrony';
 import { useHash } from '../lib/useHash';
 import { kwota } from '../lib/cena';
 import Ikona from './Ikona';
+import KategorieSklepu, { grupyProduktow } from './KategorieSklepu';
 import OknoProduktu, { Dostepnosc } from './OknoProduktu';
 import { link, przyciskGlowny } from './klasy';
 
@@ -15,7 +17,8 @@ const telefon = `tel:${firma.telefon.replace(/\s/g, '')}`;
 // Produkty jako siatka zdjęć z ceną. Otwarty produkt jest w adresie (/produkty#produkt-…),
 // więc „wstecz" zamyka okno, a link do konkretnego produktu można komuś wysłać.
 export default function ListaProduktow() {
-    const { produkty, gotowe, blad } = usePelneDane();
+    const { produkty, kategorie, gotowe, blad } = usePelneDane();
+    const kategoria = useSearchParams().get('kategoria');
     const hash = useHash();
     const otwartyZListy = useRef(false);
     const wybrany = produkty.find((produkt) => `produkt-${produkt.id}` === hash);
@@ -27,7 +30,7 @@ export default function ListaProduktow() {
             return;
         }
         // Wejście prosto z linku: nie ma dokąd wracać, więc tylko czyścimy adres
-        window.history.replaceState(null, '', window.location.pathname);
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
         window.dispatchEvent(new HashChangeEvent('hashchange'));
     }, []);
 
@@ -43,10 +46,16 @@ export default function ListaProduktow() {
         );
     }
 
+    const grupy = grupyProduktow(produkty, kategorie);
+    const grupa = grupy.find((g) => g.id === kategoria); // nieznana albo usunięta kategoria = wszystkie
+
     return (
         <>
+            {/* Jedna grupa to po prostu cały sklep, więc nie ma czego wybierać */}
+            {grupy.length > 1 && <KategorieSklepu grupy={grupy} wybrana={grupa?.id ?? ''} ile={produkty.length} />}
+
             <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10">
-                {produkty.map((produkt, i) => (
+                {(grupa?.produkty ?? produkty).map((produkt, i) => (
                     <li key={produkt.id} className="flex flex-col min-w-0">
                         <a href={`#produkt-${produkt.id}`} onClick={() => { otwartyZListy.current = true; }} className="group block rounded-xl">
                             <Image

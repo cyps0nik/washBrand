@@ -20,10 +20,10 @@ const ZAKLADKI = [
     { id: 'statystyki', nazwa: 'Statystyki', Widok: StatystykiPanel },
 ];
 
-// Aktualny ekran jest w adresie, np. #produkty/nowy
+// Aktualny ekran jest w adresie, np. #produkty/nowy albo #produkty/kategorie/nowa
 const useEkran = () => {
-    const [zakladka, wybrany] = useHash().split('/');
-    return { zakladka: ZAKLADKI.find((z) => z.id === zakladka) || ZAKLADKI[0], wybrany };
+    const [zakladka, wybrany, szczegol] = useHash().split('/');
+    return { zakladka: ZAKLADKI.find((z) => z.id === zakladka) || ZAKLADKI[0], wybrany, szczegol };
 };
 
 export default function Panel() {
@@ -31,7 +31,7 @@ export default function Panel() {
     const [status, setStatus] = useState('laduje'); // laduje | logowanie | gotowe | blad
     const [blad, setBlad] = useState('');
     const [komunikat, setKomunikat] = useState(null); // { tekst, gdzie }: widoczny tylko na swojej zakładce
-    const { zakladka, wybrany } = useEkran();
+    const { zakladka, wybrany, szczegol } = useEkran();
 
     // Wygasłe logowanie z dowolnego miejsca panelu prowadzi do ekranu z hasłem
     const naBladApi = useCallback((err) => {
@@ -63,7 +63,7 @@ export default function Panel() {
 
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'instant' });
-    }, [zakladka, wybrany]);
+    }, [zakladka, wybrany, szczegol]);
 
     // Wejście w „Zapytania" pobiera najnowsze, także gdy panel jest długo otwarty
     const zapytaniaOtwarte = zakladka.id === 'zapytania';
@@ -148,7 +148,7 @@ export default function Panel() {
             </nav>
 
             <main className="max-w-2xl mx-auto px-4 pt-6 pb-28 md:pb-12">
-                <zakladka.Widok {...stan} wybrany={wybrany} onStan={setStan} onKomunikat={(tekst) => setKomunikat({ tekst, gdzie: zakladka.id })} onBladApi={naBladApi} />
+                <zakladka.Widok {...stan} wybrany={wybrany} szczegol={szczegol} onStan={setStan} onKomunikat={(tekst) => setKomunikat({ tekst, gdzie: zakladka.id })} onBladApi={naBladApi} />
             </main>
 
             <div role="status" className="fixed inset-x-4 bottom-20 md:bottom-6 z-30 flex justify-center pointer-events-none">

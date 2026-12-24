@@ -31,6 +31,7 @@ What changes often is edited in a password-protected panel and shows up on the s
 - **Price calculator** – a slider and a number field per service with a live gross estimate, passed on to the quote form or a WhatsApp message
 - **Quote form** – only the phone number is required
 - **Product catalog (`/produkty`)** – a photo grid with prices and a "call" button; each product opens in a dialog with its own shareable link and an inquiry form. There is no cart by design: orders are arranged by phone
+- **Categories defined by the owner** – nothing is hardcoded; the shop shows a filter only for categories that contain products, and each one has its own link
 - **Latest products on the home page** – the four newest available products, swipeable on phones
 - **Before / after gallery, FAQ and "why us" section**
 - **Sticky call-to-action bar** on phones and tablets
@@ -39,7 +40,7 @@ The catalog, gallery, reviews and video stay hidden until there is real content 
 
 ### For the owner (`/admin`)
 
-- **Phone-first panel**, installable on the home screen: products, gallery, service prices, inquiries and statistics
+- **Phone-first panel**, installable on the home screen: products and their categories, gallery, service prices, inquiries and statistics
 - **Push notifications** about new inquiries (Web Push without a payload, so no customer data passes through the push service)
 - **Photo handling in the browser** – photos are resized, given a thumbnail and stripped of metadata (including GPS) before upload
 - **Anonymous click counter** – daily totals only, with no cookies or IP addresses stored
@@ -123,7 +124,7 @@ The local database starts empty, so `/produkty` returns 404 until you add a prod
 
 ## Content model
 
-Products, gallery photos and service prices are edited in the panel. Everything else is in `data/content.js`, one constant per page section:
+Products, categories, gallery photos and service prices are edited in the panel. Everything else is in `data/content.js`, one constant per page section:
 
 | Export                | Purpose                                                        |
 | --------------------- | -------------------------------------------------------------- |

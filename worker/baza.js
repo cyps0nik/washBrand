@@ -12,6 +12,7 @@ export const naProdukt = ({ ukryty, ...wiersz }) => ({
     ...wiersz,
     zdjecia: JSON.parse(wiersz.zdjecia),
     dostepny: Boolean(wiersz.dostepny),
+    kategoria: wiersz.kategoria ?? '', // stara baza nie ma tej kolumny
     ...(ukryty !== undefined && { ukryty: Boolean(ukryty) }),
 });
 
@@ -21,23 +22,40 @@ export const polaczStawki = (wiersze) => ({
     ...Object.fromEntries(wiersze.filter((w) => w.usluga in stawkiStartowe).map((w) => [w.usluga, w.stawka / 100])),
 });
 
+// Nazwy kategorii porównujemy i układamy po polsku, bez różnicy między wielkimi i małymi literami
+const poPolsku = new Intl.Collator('pl', { sensitivity: 'base', numeric: true });
+export const taSamaNazwa = (a, b) => poPolsku.compare(a, b) === 0;
+
+// Lista [{ id, nazwa }] albo null, gdy baza nie ma jeszcze tej tabeli: wtedy sklep i panel działają bez kategorii
+export async function pobierzKategorie(env) {
+    try {
+        const { results } = await env.DB.prepare('SELECT id, nazwa FROM kategorie').all();
+        return results.sort((a, b) => poPolsku.compare(a.nazwa, b.nazwa));
+    } catch (err) {
+        console.error('Kategorie:', err.message);
+        return null;
+    }
+}
+
 // To, co widzi klient
 export async function daneStrony(env) {
-    const [produkty, galeria, ceny] = await env.DB.batch([
-        env.DB.prepare('SELECT id, nazwa, opis, cena, zdjecia, dostepny FROM produkty WHERE ukryty = 0 ORDER BY dostepny DESC, utworzono DESC'),
+    const [[produkty, galeria, ceny], kategorie] = await Promise.all([env.DB.batch([
+        env.DB.prepare('SELECT * FROM produkty WHERE ukryty = 0 ORDER BY dostepny DESC, utworzono DESC'),
         env.DB.prepare('SELECT id, tytul, przed, po FROM galeria ORDER BY utworzono DESC'),
         env.DB.prepare('SELECT usluga, stawka FROM ceny'),
-    ]);
+    ]), pobierzKategorie(env)]);
     return {
-        produkty: produkty.results.map(naProdukt),
+        produkty: produkty.results.map(({ ukryty, utworzono, ...produkt }) => naProdukt(produkt)),
+        kategorie: kategorie ?? [],
         galeria: galeria.results,
         stawki: polaczStawki(ceny.results),
     };
 }
 
-// Wersja dla stron poza sklepem: bez opisów i z kilkoma produktami, żeby duży sklep nie spowalniał strony głównej
+// Wersja dla stron poza sklepem: bez opisów i kategorii, z kilkoma produktami, żeby duży sklep nie spowalniał strony głównej
 export const skrocDane = (dane) => ({
-    ...dane,
+    galeria: dane.galeria,
+    stawki: dane.stawki,
     skrot: true,
     ileProduktow: dane.produkty.length,
     produkty: dane.produkty.slice(0, ILE_NA_GLOWNEJ).map(({ id, nazwa, cena, dostepny, zdjecia }) => ({ id, nazwa, cena, dostepny, zdjecia: zdjecia.slice(0, 1) })),

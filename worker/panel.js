@@ -1,7 +1,7 @@
-// API panelu (/admin): logowanie, produkty, galeria, ceny i zapytania.
+// API panelu (/admin): logowanie, produkty, kategorie, galeria, ceny i zapytania.
 
-import { stawki as stawkiStartowe } from '../data/content.js';
-import { adresIp, naProdukt, polaczStawki, zaDuzoProb } from './baza.js';
+import { produktySekcja, stawki as stawkiStartowe } from '../data/content.js';
+import { adresIp, naProdukt, pobierzKategorie, polaczStawki, taSamaNazwa, zaDuzoProb } from './baza.js';
 import { statystyki } from './licznik.js';
 import { dodajUrzadzenie, kluczPubliczny, poprawnyAdres, usunUrzadzenie, wyslijProbne } from './powiadomienia.js';
 import { ciasteczkoSesji, czyZalogowany, hasloPoprawne, hasloUstawione, usunCiasteczko } from './sesja.js';
@@ -58,18 +58,27 @@ async function trasy(request, env, ctx, pathname) {
             return json({ ok: true });
 
         case 'POST produkty': {
-            const p = sprawdzProdukt(await cialo(request));
-            await env.DB.prepare(
-                'INSERT INTO produkty (id, nazwa, opis, cena, zdjecia, dostepny, ukryty, utworzono) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-            ).bind(crypto.randomUUID(), p.nazwa, p.opis, p.cena, JSON.stringify(p.zdjecia), p.dostepny, p.ukryty, Date.now()).run();
+            const dane = await cialo(request);
+            const p = sprawdzProdukt(dane);
+            const nowyId = crypto.randomUUID();
+            await env.DB.batch([
+                env.DB.prepare(
+                    'INSERT INTO produkty (id, nazwa, opis, cena, zdjecia, dostepny, ukryty, utworzono) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                ).bind(nowyId, p.nazwa, p.opis, p.cena, JSON.stringify(p.zdjecia), p.dostepny, p.ukryty, Date.now()),
+                ...(await zapisKategorii(env, nowyId, dane)),
+            ]);
             break;
         }
         case 'PUT produkty/:id': {
-            const p = sprawdzProdukt(await cialo(request));
+            const dane = await cialo(request);
+            const p = sprawdzProdukt(dane);
             const stary = await znajdz(env, 'produkty', id);
-            await env.DB.prepare(
-                'UPDATE produkty SET nazwa = ?, opis = ?, cena = ?, zdjecia = ?, dostepny = ?, ukryty = ? WHERE id = ?'
-            ).bind(p.nazwa, p.opis, p.cena, JSON.stringify(p.zdjecia), p.dostepny, p.ukryty, id).run();
+            await env.DB.batch([
+                env.DB.prepare(
+                    'UPDATE produkty SET nazwa = ?, opis = ?, cena = ?, zdjecia = ?, dostepny = ?, ukryty = ? WHERE id = ?'
+                ).bind(p.nazwa, p.opis, p.cena, JSON.stringify(p.zdjecia), p.dostepny, p.ukryty, id),
+                ...(await zapisKategorii(env, id, dane)),
+            ]);
             usunZdjecia(env, ctx, JSON.parse(stary.zdjecia).filter((z) => !p.zdjecia.includes(z)));
             break;
         }
@@ -79,6 +88,32 @@ async function trasy(request, env, ctx, pathname) {
             usunZdjecia(env, ctx, JSON.parse(stary.zdjecia));
             break;
         }
+
+        case 'POST kategorie':
+        case 'PUT kategorie/:id': {
+            const dane = await cialo(request);
+            const nazwa = nazwaKategorii(dane.nazwa);
+            if (!nazwa) throw new Blad(400, 'Podaj nazwę kategorii.');
+            if (id) await znajdz(env, 'kategorie', id);
+            const zajeta = (await pobierzKategorie(env))?.find((k) => k.id !== id && taSamaNazwa(k.nazwa, nazwa));
+            if (zajeta) throw new Blad(409, `Masz już kategorię „${zajeta.nazwa}”.`);
+
+            const kategoria = id ?? crypto.randomUUID();
+            const produkty = JSON.stringify(Array.isArray(dane.produkty) ? dane.produkty.filter(toId) : []);
+            await env.DB.batch([
+                env.DB.prepare('INSERT INTO kategorie (id, nazwa) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET nazwa = excluded.nazwa').bind(kategoria, nazwa),
+                // Zaznaczone produkty trafiają do kategorii, odznaczone z niej wypadają
+                env.DB.prepare("UPDATE produkty SET kategoria = '' WHERE kategoria = ?1 AND id NOT IN (SELECT value FROM json_each(?2))").bind(kategoria, produkty),
+                env.DB.prepare('UPDATE produkty SET kategoria = ?1 WHERE id IN (SELECT value FROM json_each(?2))').bind(kategoria, produkty),
+            ]);
+            break;
+        }
+        case 'DELETE kategorie/:id': // produkty zostają, tylko bez kategorii
+            await env.DB.batch([
+                env.DB.prepare("UPDATE produkty SET kategoria = '' WHERE kategoria = ?").bind(id),
+                env.DB.prepare('DELETE FROM kategorie WHERE id = ?').bind(id),
+            ]);
+            break;
 
         case 'POST galeria': {
             const g = sprawdzRealizacje(await cialo(request));
@@ -158,19 +193,33 @@ async function logowanie(request, env) {
 }
 
 async function stan(env) {
-    const [[produkty, galeria, ceny, zapytania], liczby] = await Promise.all([env.DB.batch([
+    const [[produkty, galeria, ceny, zapytania], kategorie, liczby] = await Promise.all([env.DB.batch([
         env.DB.prepare('SELECT * FROM produkty ORDER BY utworzono DESC'),
         env.DB.prepare('SELECT * FROM galeria ORDER BY utworzono DESC'),
         env.DB.prepare('SELECT usluga, stawka FROM ceny'),
         env.DB.prepare('SELECT * FROM zapytania ORDER BY zalatwione, utworzono DESC LIMIT 200'),
-    ]), statystyki(env)]);
+    ]), pobierzKategorie(env), statystyki(env)]);
     return {
         produkty: produkty.results.map(naProdukt),
+        kategorie,
         galeria: galeria.results,
         stawki: polaczStawki(ceny.results),
         zapytania: zapytania.results.map((z) => ({ ...z, zalatwione: Boolean(z.zalatwione) })),
         statystyki: liczby,
     };
+}
+
+// Zapytania do bazy, które przypisują produkt do kategorii: wybranej z listy albo wpisanej jako nowa
+async function zapisKategorii(env, produkt, dane) {
+    const nowa = nazwaKategorii(dane.nowaKategoria);
+    if (!nowa && dane.kategoria === undefined) return []; // baza bez kategorii: panel nic nie wysyła
+    const przypisz = env.DB.prepare("UPDATE produkty SET kategoria = COALESCE((SELECT id FROM kategorie WHERE id = ?), '') WHERE id = ?");
+    if (!nowa) return [przypisz.bind(toId(dane.kategoria) ? dane.kategoria : '', produkt)];
+
+    const istnieje = (await pobierzKategorie(env))?.find((k) => taSamaNazwa(k.nazwa, nowa));
+    if (istnieje) return [przypisz.bind(istnieje.id, produkt)];
+    const id = crypto.randomUUID();
+    return [env.DB.prepare('INSERT INTO kategorie (id, nazwa) VALUES (?, ?)').bind(id, nowa), przypisz.bind(id, produkt)];
 }
 
 async function znajdz(env, tabela, id) {
@@ -199,6 +248,15 @@ function usunZdjecia(env, ctx, lista) {
 
 const tekst = (wartosc, maks) => (typeof wartosc === 'string' ? wartosc.trim().slice(0, maks) : '');
 const toId = (wartosc) => typeof wartosc === 'string' && ID.test(wartosc);
+
+// „Wszystkie” i „Pozostałe” sklep pokazuje sam, więc druga taka nazwa tylko myliłaby klienta
+function nazwaKategorii(wartosc) {
+    const nazwa = tekst(wartosc, 40).replace(/\s+/g, ' ');
+    if ([produktySekcja.wszystkie, produktySekcja.pozostale].some((zajeta) => taSamaNazwa(zajeta, nazwa))) {
+        throw new Blad(400, `Nazwę „${nazwa}” sklep dodaje sam. Wybierz inną.`);
+    }
+    return nazwa;
+}
 
 async function cialo(request) {
     const surowe = await request.text();

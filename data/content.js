@@ -235,9 +235,13 @@ export const uslugiPrzyciski = {
 // Nagłówek i opis są też nad paskiem z najnowszymi produktami na stronie głównej.
 export const produktySekcja = {
     naglowek: "Nasze produkty",
-    opis: "Sprawdzona chemia i preparaty, których sami używamy na co dzień podczas realizacji zleceń.",
-    opisSeo: "Profesjonalne środki czyszczące i impregnaty do kostki brukowej oraz elewacji.",
+    opis: "Środki do mycia, impregnaty i inne rzeczy, które możesz u nas kupić. Zadzwoń albo zapytaj o wybrany produkt.",
+    opisSeo: "Środki czyszczące, impregnaty i inne produkty dostępne w Eco-Power w Uniejowie. Sprawdź zdjęcia i ceny, zamów przez telefon.",
     zobaczWszystkie: "Zobacz wszystkie produkty",  // przycisk na stronie głównej; liczbę produktów strona dopisuje sama
+    // Kategorie wymyśla się w panelu. Te dwa przyciski strona dodaje sama:
+    kategorie: "Kategorie produktów",  // czytane przez czytniki ekranu
+    wszystkie: "Wszystkie",
+    pozostale: "Pozostałe",            // produkty bez kategorii
     jakZamawiac: "Jak zamawiać?",
     jakZamawiacOpis: "Zadzwoń albo otwórz produkt i wybierz „Zapytaj o produkt”. Oddzwonimy i przygotujemy zamówienie do odbioru lub ustalimy szczegóły dostawy.",
     dostepny: "Dostępny",
