@@ -37,7 +37,7 @@ async function trasy(request, env, ctx, pathname) {
     // Własny nagłówek blokuje zmiany wysłane z obcej strony (przeglądarka go tam nie przepuści)
     if (request.method !== 'GET' && request.headers.get('X-Panel') !== '1') throw new Blad(403, 'Niedozwolone żądanie.');
 
-    if (pathname === '/api/panel/logowanie' && request.method === 'POST') return logowanie(request, env, ctx);
+    if (pathname === '/api/panel/logowanie' && request.method === 'POST') return logowanie(request, env);
     if (pathname === '/api/panel/wylogowanie' && request.method === 'POST') {
         return json({ ok: true }, 200, { 'Set-Cookie': usunCiasteczko() });
     }
@@ -142,12 +142,12 @@ async function trasy(request, env, ctx, pathname) {
     return json(await stan(env)); // po każdej zmianie panel dostaje aktualny stan
 }
 
-async function logowanie(request, env, ctx) {
+async function logowanie(request, env) {
     if (!hasloUstawione(env)) {
         throw new Blad(503, 'Panel nie ma jeszcze hasła. Ustaw sekret HASLO_PANELU (co najmniej 12 znaków).');
     }
     const klucz = `logowanie:${adresIp(request)}`;
-    if (await zaDuzoProb(env, ctx, klucz, 8, 15 * 60_000)) {
+    if (await zaDuzoProb(env, klucz, 8, 15 * 60_000)) {
         throw new Blad(429, 'Za dużo prób logowania. Odczekaj 15 minut i spróbuj ponownie.');
     }
     const { haslo } = await cialo(request);

@@ -82,6 +82,7 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 | `app/(strona)/polityka-prywatnosci/page.jsx` | Podstrona `/polityka-prywatnosci` (dane: `politykaPrywatnosci` + administrator z `firma`; akapity o statystykach zależne od `analityka.wlaczona`); link w stopce i pod formularzem |
 | `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, numer telefonu na komputerach, poniżej `lg` menu rozwijane), PasekMobilny (przyklejony do dołu, telefony i tablety: „Zadzwoń" i wycena), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ListaProduktow + OknoProduktu + ZdjeciaProduktu (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
 | `public/` | Ikony/favicony i `site.webmanifest`; zdjęcia strony w `public/zdjecia/` |
+| `public/_headers`, `worker/naglowki.js` | Nagłówki bezpieczeństwa (CSP, HSTS i inne): pierwszy dla plików, drugi dla odpowiedzi Workera. **Zawsze zmieniaj oba** |
 | `scripts/zmniejsz-zdjecia.mjs` | Przygotowanie zdjęć (`npm run zdjecia`) |
 | `docs/START.md` | Lista na dzień startu, wiadomości do właściciela (zdjęcia, opisy usług), włączanie podstron |
 
@@ -130,6 +131,12 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - **Ceny:** w bazie zawsze w groszach. Usługi netto (VAT dolicza strona), produkty brutto.
 - **Logowanie:** jedno hasło dla dwóch osób, podpisane ciasteczko na 60 dni, blokada po 8 błędnych próbach na 15 minut.
   Zmiana hasła wylogowuje wszystkich. Każda zmiana w API wymaga nagłówka `X-Panel: 1` (ochrona przed CSRF).
+- **Limit prób** (`zaDuzoProb` w `worker/baza.js`): liczenie i zapis w jednym zapytaniu, wynik z `meta.changes`. Próba ponad
+  limit niczego nie zapisuje, a stare wpisy kasuje tylko nocne sprzątanie. Nie dodawaj tam kasowania ani zapisu przy każdym żądaniu:
+  darmowa baza ma dzienny limit odczytów i zapisów, a po nim odmawia pracy do północy UTC.
+- **Formularz** przyjmuje zgłoszenia tylko z własnej strony (`Sec-Fetch-Site`).
+- **CSP:** nowe zewnętrzne źródło (skrypt, ramka, obraz) trzeba dopisać w obu plikach z nagłówkami, inaczej przeglądarka je zablokuje.
+  `'unsafe-inline'` w `script-src` zostaje, bo eksport statyczny Next.js wstawia skrypty w HTML; dlatego CSP to tylko druga linia obrony.
 - **Zapytania** kasują się po 60 dniach (`scheduled` w `worker/index.js`), bo tyle obiecuje polityka prywatności.
 - **Worker:** `index.js` (trasy), `strona.js`, `formularz.js`, `mail.js`, `panel.js`, `sesja.js`, `baza.js`, `powiadomienia.js`, `licznik.js`.
 
@@ -182,9 +189,13 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
   musi być w domenie z włączonym Email Routing, a domena używać DNS Cloudflare. Bez domeny mail nie wyjdzie, ale zgłoszenie i tak będzie w panelu.
   Nowy adres w `firma.email` trzeba najpierw zweryfikować w Cloudflare. Wysyłka do dowolnych adresów wymagałaby
   płatnego planu, ale nie jest potrzebna. Wysłane maile panel pokazuje jako „dropped" nawet po dostarczeniu.
+- **Do zrobienia po podpięciu domeny** (`docs/START.md`, krok 5): Always Use HTTPS, reguła limitu żądań, `workers_dev: false`
+  i `preview_urls: false`, a po tygodniu dłuższy HSTS (teraz doba). Do tego czasu adres `workers.dev` służy do testów.
+- „Wyloguj” kasuje ciasteczko tylko w tej przeglądarce. Po zgubieniu telefonu trzeba zmienić `HASLO_PANELU` (`docs/START.md`).
+- Maile ze zgłoszeniami zostają w skrzynce właściciela: po 2 miesiącach kasuje je sam, żeby zgadzało się z polityką prywatności.
 - Dostarczalność do o2.pl jest niepotwierdzona (dokumentacja Cloudflare o tym milczy): sprawdź w dniu startu,
   także folder spam. Worker wie tylko, że Cloudflare przyjął mail, a nie że trafił do skrzynki.
-- Limity Cloudflare Free: Worker 100 tys. żądań dziennie i 10 ms CPU (błąd 1102), KV 1 GB i 1000 zapisów dziennie,
+- Limity Cloudflare Free: Worker 100 tys. żądań dziennie (potem `/` i `/produkty` nie działają; chroni reguła limitu z START.md) i 10 ms CPU (błąd 1102), KV 1 GB i 1000 zapisów dziennie,
   D1 500 MB na bazę, statyczne pliki bez limitu.
 - Polityka prywatności to wzór, nie porada prawna. Do sprawdzenia DPA Cloudflare (`TODO`). Nowe
   cookies lub narzędzia trzeba w niej opisać. Film z YouTube i Web Analytics są opisane; Cloudflare podaje, że

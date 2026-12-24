@@ -38,6 +38,11 @@ async function zapisz(env, pola) {
 }
 
 export async function obsluzFormularz(request, env, ctx) {
+    // Obca strona nie może wysyłać zgłoszeń przez przeglądarki swoich gości. Bardzo stare przeglądarki nie podają
+    // tego nagłówka, więc jego brak nie blokuje klienta.
+    if ((request.headers.get('Sec-Fetch-Site') ?? 'same-origin') !== 'same-origin') {
+        return odpowiedz({ success: false, error: formularz.bladWysylki, zadzwon: true }, 403);
+    }
     if (Number(request.headers.get('content-length')) > MAKS_ROZMIAR) {
         return odpowiedz({ success: false, error: formularz.bladZaDlugie }, 413);
     }
@@ -83,7 +88,7 @@ export async function obsluzFormularz(request, env, ctx) {
     }
 
     // Awaria bazy nie może zatrzymać zgłoszenia, bo zostaje jeszcze mail
-    const zaDuzo = await zaDuzoProb(env, ctx, `formularz:${adresIp(request)}`, MAKS_ZGLOSZEN, OKRES_MS).catch(() => false);
+    const zaDuzo = await zaDuzoProb(env, `formularz:${adresIp(request)}`, MAKS_ZGLOSZEN, OKRES_MS).catch(() => false);
     if (zaDuzo) return odpowiedz({ success: false, error: formularz.bladZaDuzo, zadzwon: true }, 429);
 
     const zapisane = await zapisz(env, pola);

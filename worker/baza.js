@@ -44,16 +44,15 @@ export function adresIp(request) {
     return [...poczatek, ...zera, ...(koniec ?? [])].slice(0, 4).join(':');
 }
 
-// Zapisuje próbę i sprawdza, czy z tego łącza nie było ich za dużo (hasło, formularze)
-export async function zaDuzoProb(env, ctx, klucz, limit, okres) {
+// Zapisuje próbę i sprawdza, czy z tego łącza nie było ich za dużo (hasło, formularze).
+// Liczenie i zapis to jedno zapytanie, więc równoległe próby nie ominą limitu. Próba ponad limit niczego
+// nie zapisuje, a stare wpisy kasuje dopiero `posprzataj`: inaczej zalewanie strony zużyłoby dzienny limit bazy.
+export async function zaDuzoProb(env, klucz, limit, okres) {
     const teraz = Date.now();
-    // Najpierw zapis, potem liczenie: równoległe próby też się wliczają
-    const [, wynik] = await env.DB.batch([
-        env.DB.prepare('INSERT INTO proby (klucz, czas) VALUES (?, ?)').bind(klucz, teraz),
-        env.DB.prepare('SELECT COUNT(*) AS ile FROM proby WHERE klucz = ? AND czas > ?').bind(klucz, teraz - okres),
-    ]);
-    ctx.waitUntil(env.DB.prepare('DELETE FROM proby WHERE czas < ?').bind(teraz - DOBA).run());
-    return wynik.results[0].ile > limit;
+    const { meta } = await env.DB.prepare(
+        'INSERT INTO proby (klucz, czas) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM proby WHERE klucz = ?1 AND czas > ?3) < ?4'
+    ).bind(klucz, teraz, teraz - okres, limit).run();
+    return meta.changes === 0;
 }
 
 // Uruchamiane raz dziennie (triggers.crons w wrangler.jsonc)

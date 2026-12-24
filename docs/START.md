@@ -17,6 +17,9 @@ Wyślij ją po uruchomieniu strony. Hasło podaj przez telefon albo osobiście, 
 > 4. **Galeria:** zdjęcia przed i po, z tego samego miejsca.
 > 5. **Ceny:** wpisujesz netto, VAT dolicza się sam. Kalkulator na stronie też się zmieni.
 > 6. **Zapytania:** wiadomości ze strony. Jednym dotknięciem oddzwaniasz.
+> 7. **Maile:** panel sam kasuje zapytania po 2 miesiącach, bo tak obiecujemy klientom. Kopie w poczcie kasuj sam,
+>    razem z koszem. Zostaw tylko sprawy, które skończyły się zleceniem.
+> 8. **Zgubiony telefon:** zadzwoń do mnie od razu, zmienię hasło do panelu.
 
 ## Wiadomość do wujka: zdjęcia
 
@@ -73,10 +76,25 @@ podglądu linku i zdjęć na podstronach usług.
    Plik `udostepnianie` zostanie wykadrowany do 1200×630 px.
 4. Pliki HEIC trzeba wcześniej zamienić na JPG. Skrypt je pomija i wypisuje na końcu.
 
+## Zgubiony telefon albo hasło, które ktoś poznał
+
+„Wyloguj” działa tylko na jednym telefonie. Wszystkich wylogowuje dopiero zmiana hasła:
+
+1. `npx wrangler secret put HASLO_PANELU` i nowe hasło (albo Worker → **Settings → Variables and Secrets**).
+2. Wejdź na `/admin` na swoim telefonie: ma poprosić o hasło.
+3. Podaj nowe hasło wujkowi przez telefon albo osobiście.
+4. Jeśli na zgubionym telefonie była poczta o2.pl, zmień też hasło do niej.
+
 ## Lista na dzień startu
+
+### 0. Zabezpieczenie kont
+Kto przejmie konto GitHub lub Cloudflare, może podmienić stronę i zobaczyć zapytania klientów.
+- [ ] Włącz logowanie dwuetapowe (2FA) na GitHubie i w Cloudflare. Kody zapasowe trzymaj poza telefonem.
+- [ ] To samo w Hostido i na skrzynce o2.pl, jeśli to oferują. Na każdym koncie inne hasło.
 
 ### 1. Zakup domeny (wujek)
 - [ ] Kup `ecopoweruniejow.pl` w Hostido **na dane wujka lub firmy**. Sprawdź cenę odnowienia i włącz przypomnienie.
+      Zrób to jak najszybciej, nawet gdy reszta nie jest gotowa.
 - [ ] Napisz „domena kupiona”. Dopiero wtedy wpisujemy ją do `firma.adresStrony`.
 
 ### 2. Domena w Cloudflare
@@ -125,13 +143,37 @@ podglądu linku i zdjęć na podstronach usług.
 ### 5. Podpięcie domeny
 - [ ] Worker `eco-power` → **Settings → Domains & Routes → Add → Custom Domain** → `ecopoweruniejow.pl`.
 - [ ] To samo dla `www.ecopoweruniejow.pl`, a w **Rules** dodaj przekierowanie z `www` na adres bez `www`.
-- [ ] Otwórz `https://ecopoweruniejow.pl` i sprawdź, czy kłódka jest prawidłowa.
+- [ ] Cloudflare → domena → **SSL/TLS → Edge Certificates** → włącz **Always Use HTTPS**. Bez tego hasło do panelu
+      mogłoby pójść nieszyfrowane, a sam kod tego nie przekieruje, bo `/admin` nie przechodzi przez Workera.
+- [ ] Otwórz `http://ecopoweruniejow.pl/admin` (bez „s”): adres ma sam zmienić się na `https://`, a kłódka ma być prawidłowa.
+- [ ] Cloudflare → domena → **Security** → reguły limitu żądań (**Rate limiting rules**) → dodaj regułę.
+      Darmowy plan daje jedną, tylko po ścieżce, z okresem 10 s:
+      - warunek: ścieżka równa się `/` **lub** równa się `/produkty` **lub** zaczyna się od `/uslugi/` **lub** zaczyna się od `/api/`,
+        czyli w edytorze wyrażeń:
+        `(http.request.uri.path eq "/") or (http.request.uri.path eq "/produkty") or (starts_with(http.request.uri.path, "/uslugi/")) or (starts_with(http.request.uri.path, "/api/"))`
+      - limit: 20 żądań na 10 s z jednego adresu IP, akcja **Block** na 10 s.
+
+      Reguła chroni darmowy limit 100 tys. żądań Workera na dobę: po jego przekroczeniu te adresy przestają działać do północy
+      UTC. Utrudnia zalewanie strony, ale go nie wyklucza. `/media/*` jest poza regułą, bo lista produktów pobiera
+      naraz wiele zdjęć.
+- [ ] Zapisz w panelu produkt z 5 zdjęciami. Jeśli pojawi się błąd, podnieś limit do 30.
+- [ ] Gdy domena działa, wyłącz adres testowy `workers.dev` i adresy podglądu, bo reguła limitu ich nie obejmuje.
+      W `wrangler.jsonc` pod `"main"` dopisz i wypchnij:
+      ```jsonc
+      "workers_dev": false,
+      "preview_urls": false,
+      ```
+      Potem Worker → **Settings → Build → Branch control** → wyłącz **Enable Preview Builds** i sprawdź,
+      że stary adres `workers.dev` już się nie otwiera. Samo wyłączenie w panelu Cloudflare nie wystarczy: wróciłoby przy wdrożeniu.
+- [ ] Po tygodniu bez problemów z kłódką wydłuż HSTS w `public/_headers` **i** `worker/naglowki.js`
+      z `max-age=86400` (doba) na `max-age=31536000` (rok). Bez `includeSubDomains` i `preload`.
 
 ### 6. Web Analytics
 - [ ] Cloudflare → **Web Analytics** → włącz dla `ecopoweruniejow.pl` (przy domenie w Cloudflare to automatyczna konfiguracja).
 - [ ] W `data/content.js` ustaw `analityka.wlaczona: true`, zmień `politykaPrywatnosci.aktualizacja` na dzisiejszą datę
       i wypchnij zmianę. Polityka prywatności sama pokaże opis statystyk.
-- [ ] Otwórz stronę, a po chwili sprawdź, czy wejście widać w panelu Web Analytics.
+- [ ] Otwórz stronę, a po chwili sprawdź, czy wejście widać w panelu Web Analytics. W konsoli przeglądarki nie może być
+      błędów „Content Security Policy” (adresy statystyk są już dozwolone w `public/_headers`).
 - [ ] Jeśli po kilku godzinach nic nie widać: skopiuj token z panelu (**Manage site**) do `analityka.token`
       i wypchnij zmianę. Dokumentacja Cloudflare nie potwierdza automatycznego wstawiania skryptu dla Workers.
 - [ ] Narzędzia przeglądarki → **Application → Cookies**: sprawdź, czy strona nie zapisuje ciasteczek.
