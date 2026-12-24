@@ -19,6 +19,7 @@ const SCIEZKI = {
     galeria: 'M3.75 5.25h16.5v13.5H3.75zM3.75 15.5l4.5-4.5 4 4 2.5-2.5 5.5 5.5M15.5 9h.01',
     ceny: 'M9 14.5l6-6m-5.5.5h.01m4.99 5h.01M5.25 3.75h13.5v17l-2.25-1.5-2.25 1.5-2.25-1.5-2.25 1.5-2.25-1.5-2.25 1.5z',
     zapytania: 'M3.75 5.75h16.5v11.5h-9l-4.5 3.5v-3.5h-3zM8 10h8M8 13h5',
+    statystyki: 'M3.75 20.25h16.5M6.5 16.5v-5M12 16.5v-12M17.5 16.5V8.5',
     plus: 'M12 5v14M5 12h14',
     wstecz: 'M15 19l-7-7 7-7',
     zamknij: 'M6 18L18 6M6 6l12 12',
@@ -44,7 +45,7 @@ export function Pole({ id, etykieta, podpowiedz, children }) {
     );
 }
 
-export function Przelacznik({ etykieta, opis, wlaczony, onZmiana }) {
+export function Przelacznik({ etykieta, opis, wlaczony, zajety, onZmiana }) {
     return (
         <label className="flex items-center justify-between gap-4 min-h-14 cursor-pointer">
             <span>
@@ -52,7 +53,7 @@ export function Przelacznik({ etykieta, opis, wlaczony, onZmiana }) {
                 <span className="block text-sm text-slate-600">{opis}</span>
             </span>
             <span className="relative shrink-0">
-                <input type="checkbox" role="switch" checked={wlaczony} onChange={(e) => onZmiana(e.target.checked)} className="peer sr-only" />
+                <input type="checkbox" role="switch" checked={wlaczony} disabled={zajety} onChange={(e) => onZmiana(e.target.checked)} className="peer sr-only" />
                 <span className="block w-14 h-8 rounded-full bg-slate-300 peer-checked:bg-blue-600 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600" />
                 <span className="absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform peer-checked:translate-x-6" />
             </span>

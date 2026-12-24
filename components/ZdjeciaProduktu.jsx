@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { adresZdjecia } from '../lib/daneStrony';
 
-// Zdjęcia produktu: na telefonie przesuwa się je palcem, na komputerze strzałkami.
+// Zdjęcia produktu w całości, bez przycinania: na telefonie przesuwa się je palcem, na komputerze strzałkami.
 export default function ZdjeciaProduktu({ zdjecia, nazwa }) {
     const tasma = useRef(null);
     const [numer, setNumer] = useState(0);
@@ -15,12 +15,12 @@ export default function ZdjeciaProduktu({ zdjecia, nazwa }) {
     const klawiatura = zdjecia.length > 1 && { tabIndex: 0, role: 'group', 'aria-label': `Zdjęcia: ${nazwa}` };
 
     return (
-        <div className="relative bg-kostka">
+        <div className="relative bg-kostka lg:sticky lg:top-0 lg:self-start">
             <div
                 ref={tasma}
                 onScroll={(e) => setNumer(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
                 {...klawiatura}
-                className="flex overflow-x-auto motion-safe:scroll-smooth focus-visible:-outline-offset-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex w-full overflow-x-auto motion-safe:scroll-smooth focus-visible:-outline-offset-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
                 {zdjecia.map((id, i) => (
                     <Image
@@ -29,14 +29,15 @@ export default function ZdjeciaProduktu({ zdjecia, nazwa }) {
                         alt={zdjecia.length > 1 ? `${nazwa} – zdjęcie ${i + 1} z ${zdjecia.length}` : nazwa}
                         width={800}
                         height={800}
-                        className="w-full shrink-0 aspect-square object-cover snap-center"
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        className="w-full shrink-0 aspect-square max-h-[52dvh] lg:max-h-none object-contain snap-center"
                     />
                 ))}
             </div>
 
             {zdjecia.length > 1 && (
                 <>
-                    <span className="absolute top-3 right-3 bg-grafit/80 text-white text-sm font-medium px-2.5 py-1 rounded-full" aria-hidden="true">
+                    <span className="absolute bottom-3 right-3 bg-grafit/80 text-white text-sm font-medium px-2.5 py-1 rounded-full" aria-hidden="true">
                         {numer + 1}/{zdjecia.length}
                     </span>
                     {[[-1, 'Poprzednie zdjęcie', 'left-2', 'M15 19l-7-7 7-7', numer > 0], [1, 'Następne zdjęcie', 'right-2', 'M9 5l7 7-7 7', numer < zdjecia.length - 1]].map(

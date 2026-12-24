@@ -3,6 +3,7 @@
 
 import { daneStrony, posprzataj } from './baza.js';
 import { obsluzFormularz } from './formularz.js';
+import { obsluzLicznik, sprzatnijLicznik } from './licznik.js';
 import { obsluzPanel } from './panel.js';
 import { mapaStrony, stronaHtml, zdjecie } from './strona.js';
 
@@ -15,6 +16,7 @@ const worker = {
             if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
             return obsluzFormularz(request, env, ctx);
         }
+        if (pathname === '/api/licznik') return obsluzLicznik(request, env, ctx);
 
         try {
             if (pathname === '/api/strona') return Response.json(await daneStrony(env), { headers: { 'Cache-Control': 'no-store' } });
@@ -31,7 +33,8 @@ const worker = {
     },
 
     async scheduled(_zdarzenie, env) {
-        await posprzataj(env);
+        await posprzataj(env); // osobno i najpierw: kasowanie zapytań obiecuje polityka prywatności
+        await sprzatnijLicznik(env);
     },
 };
 

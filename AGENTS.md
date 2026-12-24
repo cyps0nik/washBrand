@@ -20,7 +20,7 @@ paneli fotowoltaicznych, sprzątanie wspólnot. Cel strony: **telefon i zapytani
 Język strony: polski. Odbiorcy: klienci lokalni, głównie z telefonów.
 
 Właściciel firmy **nie programuje**. Produkty, zdjęcia przed/po, ceny usług i zapytania obsługuje sam w panelu
-`/admin`, zwykle z telefonu. Pozostałe teksty są w `data/content.js`; ten plik musi zostać prosty i odporny na pomyłki.
+`/admin`, zwykle z telefonu (Android). Pozostałe teksty są w `data/content.js`; ten plik musi zostać prosty i odporny na pomyłki.
 
 ## Stack (zweryfikowany w `package.json`)
 
@@ -62,22 +62,25 @@ npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (shar
 | `lib/adresStrony.js` | Adres strony: `firma.adresStrony` → `http://localhost:3000` |
 | `lib/limityFormularza.js` | Limity długości pól, wspólne dla formularzy i Workera |
 | `lib/daneStrony.js` | Hook `useDaneStrony()`: produkty, galeria i stawki z panelu dla komponentów strony |
+| `lib/useHash.js` | Tekst po `#` w adresie (ekrany panelu, otwarty produkt w sklepie) |
+| `lib/liczone.js`, `components/Licznik.jsx` | Lista liczonych kliknięć i skrypt, który je wysyła |
 | `lib/cena.js` | Ceny w groszach: odczyt, zapis słowny, VAT i napis na karcie usługi (wspólne dla strony i Workera) |
 | `lib/tekst.js` | `bezSierotek()`: jednoliterowe słowa nie zostają na końcu wiersza |
 | `components/klasy.js` | Wspólny wygląd przycisków, pól i nagłówków strony (panel ma własny w `components/admin/wspolne.jsx`) |
 | `components/Podjazd.jsx`, `WzorKostki.jsx`, `Powierzchnia.jsx`, `Ikona.jsx` | Rysunki SVG: podjazd w trakcie mycia w hero, powierzchnia przy każdej usłudze (dobierana po `id`), ikony. Bez emoji |
-| `lib/apiPanelu.js`, `lib/zdjecia.js` | Tylko panel: połączenie z API i zmniejszanie zdjęć w przeglądarce (JPG do 1400 px, bez GPS) |
+| `lib/apiPanelu.js`, `lib/zdjecia.js`, `lib/powiadomienia.js` | Tylko panel: połączenie z API, zmniejszanie zdjęć w przeglądarce (JPG do 1400 px i miniatura 720 px, bez GPS), włączanie powiadomień |
+| `public/panel-sw.js` | Service worker panelu: pokazuje powiadomienie o zapytaniu, także przy zamkniętym panelu |
 | `app/admin/`, `components/admin/` | Panel właściciela (client). Ekran jest w adresie, np. `#produkty/nowy`, żeby działał przycisk „wstecz”. Napisy panelu są w komponentach |
 | `migrations/` | Tabele bazy D1. Nigdy nie zmieniaj istniejącego pliku, dodawaj kolejny (`0002_…sql`) |
 | `app/(strona)/page.jsx` | Strona główna: Hero, Uslugi, KalkulatorWyceny, FormularzWyceny, Galeria, Film, DlaczegoMy, Opinie, FAQ, Kontakt; JSON-LD firmy (`HomeAndConstructionBusiness`, podtyp `LocalBusiness`) |
 | `worker/` | Worker: formularze (`POST /api/wycena`), API panelu (`/api/panel/*`), zdjęcia (`/media/*`) i dane wstawiane do stron. Do logów nie trafiają dane klienta |
 | `wrangler.jsonc`, `.node-version` | Konfiguracja Cloudflare (pliki z `out/`, trasy Workera, baza, magazyn zdjęć, codzienne sprzątanie) i wersja Node do builda |
-| `app/(strona)/produkty/page.jsx` | Podstrona `/produkty`; produkty z panelu, teksty z `produktySekcja` |
+| `app/(strona)/produkty/page.jsx` | Podstrona `/produkty` (sklep bez koszyka): siatka zdjęć z ceną i „Zadzwoń”, szczegóły w oknie pod adresem `#produkt-<id>`; teksty z `produktySekcja` |
 | `app/(strona)/wspolpraca/page.wspolpraca.jsx` | Podstrona `/wspolpraca` (dane: `zaufaliNam`) – **wyłączona** w `widocznosc`: nie powstaje w buildzie, 404 |
 | `app/(strona)/uslugi/[adres]/page.uslugi.jsx` | Podstrony usług (dane: `podstrona` w `uslugi`, napisy: `podstronyUslugTeksty`) – **wyłączone**; plik budowany tylko, gdy włączona jest choć jedna |
 | `lib/podstronyUslug.js` | Lista włączonych podstron usług (włącznik w `widocznosc.podstronyUslug` i niepusty `wstep`) |
 | `app/(strona)/polityka-prywatnosci/page.jsx` | Podstrona `/polityka-prywatnosci` (dane: `politykaPrywatnosci` + administrator z `firma`; akapity o statystykach zależne od `analityka.wlaczona`); link w stopce i pod formularzem |
-| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, numer telefonu na komputerach, poniżej `lg` menu rozwijane), PasekMobilny (przyklejony do dołu, telefony i tablety: „Zadzwoń" i wycena), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ListaProduktow + ZdjeciaProduktu + PytanieOProdukt (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
+| `components/` | PrzyciskWycen (client, „Wyceń" na kartach usług), Navbar (client, sticky, pozycje z `menu`, numer telefonu na komputerach, poniżej `lg` menu rozwijane), PasekMobilny (przyklejony do dołu, telefony i tablety: „Zadzwoń" i wycena), Opinie (ukryta, gdy `opinie` puste), Hero, Uslugi, KalkulatorWyceny (client, suwaki na `stawki`), DlaczegoMy, Film (client, YouTube po kliknięciu), Galeria (client, widoczna, gdy w panelu są zdjęcia), ListaProduktow + OknoProduktu + ZdjeciaProduktu (podstrona produktów), CenaUslugi, UkladStrony (menu, stopka, pasek), FAQ, FormularzWyceny (client), Kontakt, Footer |
 | `public/` | Ikony/favicony i `site.webmanifest`; zdjęcia strony w `public/zdjecia/` |
 | `scripts/zmniejsz-zdjecia.mjs` | Przygotowanie zdjęć (`npm run zdjecia`) |
 | `docs/START.md` | Lista na dzień startu, wiadomości do właściciela (zdjęcia, opisy usług), włączanie podstron |
@@ -117,11 +120,18 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - **Awaria bazy nie wyłącza strony:** klient dostaje HTML ze stawkami startowymi z `content.js`.
 - **Brak widocznych produktów** = `/produkty` daje prawdziwe 404, bez pozycji w menu i w mapie strony.
   Galeria bez zdjęć się nie pokazuje.
+- **Zdjęcia produktów:** `/media/<id>.jpg` i miniatura `/media/<id>-m.jpg` (lista). Bez miniatury Worker podaje duże zdjęcie.
+- **Powiadomienia:** Web Push bez treści (napis jest w `public/panel-sw.js`), więc dane klienta nie idą przez Google.
+  Klucz VAPID Worker tworzy sam i trzyma w tabeli `ustawienia`; jej skasowanie wymaga ponownego włączenia na telefonach,
+  co panel robi sam przy otwarciu „Zapytań”. Martwe adresy (404/410) kasują się same. Działa tylko przez HTTPS lub localhost.
+- **Licznik:** tabela `klikniecia` to dzienne sumy bez danych o osobie; każdy rodzaj raz na wejście. Nowy rodzaj dopisz
+  w `lib/liczone.js` i w polityce prywatności.
+- **Brak nowych tabel** (wdrożony kod przed `npm run baza`) nie psuje strony, formularza ani panelu.
 - **Ceny:** w bazie zawsze w groszach. Usługi netto (VAT dolicza strona), produkty brutto.
 - **Logowanie:** jedno hasło dla dwóch osób, podpisane ciasteczko na 60 dni, blokada po 8 błędnych próbach na 15 minut.
   Zmiana hasła wylogowuje wszystkich. Każda zmiana w API wymaga nagłówka `X-Panel: 1` (ochrona przed CSRF).
 - **Zapytania** kasują się po 60 dniach (`scheduled` w `worker/index.js`), bo tyle obiecuje polityka prywatności.
-- **Worker:** `index.js` (trasy), `strona.js`, `formularz.js`, `mail.js`, `panel.js`, `sesja.js`, `baza.js`.
+- **Worker:** `index.js` (trasy), `strona.js`, `formularz.js`, `mail.js`, `panel.js`, `sesja.js`, `baza.js`, `powiadomienia.js`, `licznik.js`.
 
 ## Kluczowe zasady
 
@@ -141,7 +151,8 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 6. **Interfejs po polsku**, z poprawnymi znakami diakrytycznymi.
 7. **Żadnych sekretów w repo.** Klucze API tylko w zmiennych środowiskowych (lokalnie `.dev.vars`
    w `.gitignore`; w Cloudflare: Worker → Settings → Variables and Secrets). Jedyny sekret to `HASLO_PANELU` (min. 12 znaków).
-8. **Nie wymyślaj faktów o firmie** (referencje, liczby realizacji, ceny, certyfikaty, godziny).
+8. **Nie wymyślaj faktów o firmie** (referencje, liczby realizacji, ceny, certyfikaty, godziny)
+   i **nie dodawaj obietnic** (terminy, gwarancje, „100%”); decyzja z grudnia 2026.
    Braki zostaw jako `TODO` i zapytaj właściciela.
 9. **Uważaj na wklejane „fragmenty" w JSX.** Komentarze typu `// ...` wewnątrz JSX wyświetlają się
    na stronie jako tekst. W JSX używaj `{/* ... */}`.
@@ -187,6 +198,8 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - [x] Sticky przycisk „Zadzwoń" (na komputerach w Navbarze, na telefonach i tabletach na dolnym pasku)
 - [x] Galeria przed/po (obok siebie), FAQ, Kontakt, „Dlaczego my"
 - [x] Panel właściciela `/admin`: produkty, zdjęcia przed/po, ceny usług, zapytania
+- [x] Powiadomienia na telefon o nowym zapytaniu, licznik kliknięć w panelu, nowy sklep, teksty bez obietnic (grudzień 2026)
+- [ ] Powiadomienie sprawdzone na prawdziwym telefonie (dopiero po wdrożeniu, wymaga HTTPS)
 - [ ] Naprawa wszystkich `TODO` w danych; zdjęcia i produkty dodaje właściciel w panelu
 - [~] Formularz wyceny (Worker, Cloudflare Email Routing) – przetestowany na symulatorze, z klauzulą RODO; do włączenia po zakupie domeny
 - [x] Kalkulator orientacyjnej ceny (na `stawki`, suwaki)
@@ -206,8 +219,9 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - [x] Polityka prywatności i klauzula RODO pod formularzem (do uzupełnienia `TODO`)
 - [ ] Po starcie: Google Search Console (`docs/START.md`; to nie Profil Firmy)
 - [ ] Web Analytics w dniu startu (`docs/START.md`, kod gotowy, włącznik `analityka.wlaczona`)
-- [ ] Podstrony usług: treść od właściciela, włączanie po jednej (`docs/START.md`)
 - [ ] Po starcie: komunikat sezonowy z prawdziwą treścią i terminem
+
+Odłożone (grudzień 2026): podstrony usług (kod gotowy, wyłączony), opinie dodawane w panelu.
 
 Odrzucone: suwak przed/po i zdjęcie w formularzu (zamiast tego dopisek o wysłaniu zdjęcia przez WhatsApp).
 

@@ -2,6 +2,8 @@
 
 import { stawki as stawkiStartowe } from '../data/content.js';
 import { adresIp, naProdukt, polaczStawki, zaDuzoProb } from './baza.js';
+import { statystyki } from './licznik.js';
+import { dodajUrzadzenie, kluczPubliczny, poprawnyAdres, usunUrzadzenie, wyslijProbne } from './powiadomienia.js';
 import { ciasteczkoSesji, czyZalogowany, hasloPoprawne, hasloUstawione, usunCiasteczko } from './sesja.js';
 
 const MAKS_ZDJECIE = 3 * 1024 * 1024;
@@ -25,6 +27,8 @@ export async function obsluzPanel(request, env, ctx, pathname) {
     } catch (err) {
         if (err instanceof Blad) return json({ blad: err.message }, err.status);
         console.error('Panel:', err);
+        // Nowa wersja kodu bez nowych tabel (nowy plik w migrations/)
+        if (/no such table/i.test(err.message)) return json({ blad: 'Baza wymaga aktualizacji: „npm run baza” (na komputerze: ponownie „npm run preview”).' }, 503);
         return json({ blad: 'Coś poszło nie tak. Spróbuj ponownie za chwilę.' }, 500);
     }
 }
@@ -48,7 +52,10 @@ async function trasy(request, env, ctx, pathname) {
             return json(await stan(env), 200, { 'Set-Cookie': await ciasteczkoSesji(env) });
 
         case 'POST zdjecia':
-            return json({ id: await zapiszZdjecie(request, env) });
+            return json({ id: await zapiszZdjecie(request, env, crypto.randomUUID()) });
+        case 'PUT zdjecia/:id': // miniatura do listy produktów
+            await zapiszZdjecie(request, env, `${id}-m`);
+            return json({ ok: true });
 
         case 'POST produkty': {
             const p = sprawdzProdukt(await cialo(request));
@@ -106,6 +113,20 @@ async function trasy(request, env, ctx, pathname) {
             break;
         }
 
+        case 'GET powiadomienia':
+            return json({ klucz: await kluczPubliczny(env) });
+        case 'POST powiadomienia':
+            await dodajUrzadzenie(env, sprawdzAdres(await cialo(request)));
+            return json({ ok: true });
+        case 'DELETE powiadomienia':
+            await usunUrzadzenie(env, sprawdzAdres(await cialo(request)));
+            return json({ ok: true });
+        case 'POST proba-powiadomienia':
+            if (!(await wyslijProbne(env, sprawdzAdres(await cialo(request))))) {
+                throw new Blad(502, 'Nie udało się wysłać powiadomienia. Wyłącz je i włącz ponownie.');
+            }
+            return json({ ok: true });
+
         case 'PUT zapytania/:id': {
             const { zalatwione } = await cialo(request);
             await env.DB.prepare('UPDATE zapytania SET zalatwione = ? WHERE id = ?').bind(zalatwione ? 1 : 0, id).run();
@@ -137,17 +158,18 @@ async function logowanie(request, env, ctx) {
 }
 
 async function stan(env) {
-    const [produkty, galeria, ceny, zapytania] = await env.DB.batch([
+    const [[produkty, galeria, ceny, zapytania], liczby] = await Promise.all([env.DB.batch([
         env.DB.prepare('SELECT * FROM produkty ORDER BY utworzono DESC'),
         env.DB.prepare('SELECT * FROM galeria ORDER BY utworzono DESC'),
         env.DB.prepare('SELECT usluga, stawka FROM ceny'),
         env.DB.prepare('SELECT * FROM zapytania ORDER BY zalatwione, utworzono DESC LIMIT 200'),
-    ]);
+    ]), statystyki(env)]);
     return {
         produkty: produkty.results.map(naProdukt),
         galeria: galeria.results,
         stawki: polaczStawki(ceny.results),
         zapytania: zapytania.results.map((z) => ({ ...z, zalatwione: Boolean(z.zalatwione) })),
+        statystyki: liczby,
     };
 }
 
@@ -158,20 +180,19 @@ async function znajdz(env, tabela, id) {
     return wiersz;
 }
 
-async function zapiszZdjecie(request, env) {
+async function zapiszZdjecie(request, env, id) {
     if (Number(request.headers.get('Content-Length')) > MAKS_ZDJECIE) throw new Blad(413, 'Zdjęcie jest za duże.');
     const dane = await request.arrayBuffer();
     if (dane.byteLength > MAKS_ZDJECIE) throw new Blad(413, 'Zdjęcie jest za duże.');
     // Panel zawsze wysyła JPEG; sprawdzamy początek pliku, a nie deklarację przeglądarki
     const [a, b, c] = new Uint8Array(dane.slice(0, 3));
     if (a !== 0xff || b !== 0xd8 || c !== 0xff) throw new Blad(415, 'To nie jest zdjęcie JPG.');
-    const id = crypto.randomUUID();
     await env.ZDJECIA.put(id, dane);
     return id;
 }
 
 function usunZdjecia(env, ctx, lista) {
-    ctx.waitUntil(Promise.all(lista.map((id) => env.ZDJECIA.delete(id))));
+    ctx.waitUntil(Promise.all(lista.flatMap((id) => [id, `${id}-m`]).map((klucz) => env.ZDJECIA.delete(klucz))));
 }
 
 // ------------------------------------------------ sprawdzanie danych
@@ -195,6 +216,11 @@ async function cialo(request) {
 function sprawdzCene(grosze) {
     if (!Number.isInteger(grosze) || grosze < 1 || grosze > 99_999_999) throw new Blad(400, 'Podaj poprawną cenę, np. 89 albo 89,50.');
     return grosze;
+}
+
+function sprawdzAdres({ adres }) {
+    if (!poprawnyAdres(adres)) throw new Blad(400, 'Ta przeglądarka nie obsługuje powiadomień. Spróbuj w Chrome.');
+    return adres;
 }
 
 function sprawdzProdukt(dane) {

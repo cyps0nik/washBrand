@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { adresZdjecia } from '../../lib/daneStrony';
 import { api } from '../../lib/apiPanelu';
-import { przygotujZdjecie } from '../../lib/zdjecia';
+import { przygotujMiniature, przygotujZdjecie } from '../../lib/zdjecia';
 import { Ikona } from './wspolne';
 
 // Zdjęcie w panelu to { klucz, id, jpg, podglad }: `id` ma zdjęcie już wysłane, a `jpg` czekające na wysłanie.
@@ -17,11 +17,14 @@ const nowe = (jpg) => {
 
 // Wysyła zdjęcia, których jeszcze nie ma na serwerze, i zwraca listę id w tej samej kolejności.
 // Zapamiętuje id w zdjęciu, więc po zerwaniu połączenia ponowny zapis nie wysyła wszystkiego od nowa.
-export async function wyslijZdjecia(zdjecia, onPostep) {
+// `miniatury` = dodatkowo mała wersja do listy produktów, żeby klientowi szybko się wczytała.
+export async function wyslijZdjecia(zdjecia, onPostep, { miniatury = false } = {}) {
     const doWyslania = zdjecia.filter((zdjecie) => !zdjecie.id);
     for (const [i, zdjecie] of doWyslania.entries()) {
         onPostep(doWyslania.length > 1 ? `Wysyłam zdjęcie ${i + 1} z ${doWyslania.length}…` : 'Wysyłam zdjęcie…');
         zdjecie.id = (await api('POST', 'zdjecia', zdjecie.jpg)).id;
+        // Bez miniatury strona pokaże duże zdjęcie, więc błąd nie zatrzymuje zapisu
+        if (miniatury) await przygotujMiniature(zdjecie.jpg).then((mala) => api('PUT', `zdjecia/${zdjecie.id}`, mala)).catch(() => {});
     }
     onPostep('Zapisuję…');
     return zdjecia.map((zdjecie) => zdjecie.id);

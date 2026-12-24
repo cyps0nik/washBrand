@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { firma } from '../../data/content';
 import { api } from '../../lib/apiPanelu';
+import { useHash } from '../../lib/useHash';
 import CenyPanel from './CenyPanel';
 import GaleriaPanel from './GaleriaPanel';
 import Logowanie from './Logowanie';
 import ProduktyPanel from './ProduktyPanel';
+import StatystykiPanel from './StatystykiPanel';
 import ZapytaniaPanel from './ZapytaniaPanel';
 import { Blad, Ikona, klasaPrzycisku } from './wspolne';
 
@@ -15,15 +17,12 @@ const ZAKLADKI = [
     { id: 'galeria', nazwa: 'Galeria', Widok: GaleriaPanel },
     { id: 'ceny', nazwa: 'Ceny', Widok: CenyPanel },
     { id: 'zapytania', nazwa: 'Zapytania', Widok: ZapytaniaPanel },
+    { id: 'statystyki', nazwa: 'Statystyki', Widok: StatystykiPanel },
 ];
 
-// Aktualny ekran jest w adresie (#produkty/nowy), więc przycisk „wstecz" w telefonie działa jak w aplikacji
-const sluchajAdresu = (powiadom) => {
-    window.addEventListener('hashchange', powiadom);
-    return () => window.removeEventListener('hashchange', powiadom);
-};
+// Aktualny ekran jest w adresie, np. #produkty/nowy
 const useEkran = () => {
-    const [zakladka, wybrany] = useSyncExternalStore(sluchajAdresu, () => window.location.hash, () => '').slice(1).split('/');
+    const [zakladka, wybrany] = useHash().split('/');
     return { zakladka: ZAKLADKI.find((z) => z.id === zakladka) || ZAKLADKI[0], wybrany };
 };
 
@@ -73,6 +72,18 @@ export default function Panel() {
         if (zapytaniaOtwarte) wczytaj();
     }, [zapytaniaOtwarte, wczytaj]);
 
+    // Wiadomości z public/panel-sw.js: przyszło zapytanie albo ktoś dotknął powiadomienia
+    useEffect(() => {
+        const praca = navigator.serviceWorker;
+        if (!praca) return;
+        const naWiadomosc = ({ data }) => {
+            if (data === 'pokaz-zapytania') window.location.hash = 'zapytania';
+            wczytaj();
+        };
+        praca.addEventListener('message', naWiadomosc);
+        return () => praca.removeEventListener('message', naWiadomosc);
+    }, [wczytaj]);
+
     useEffect(() => {
         if (!komunikat) return;
         const czasomierz = setTimeout(() => setKomunikat(null), 5000);
@@ -115,13 +126,13 @@ export default function Panel() {
             </header>
 
             <nav aria-label="Panel" className="fixed bottom-0 inset-x-0 z-20 bg-white border-t border-slate-200 pb-[env(safe-area-inset-bottom)] md:static md:border-t-0 md:border-b">
-                <ul className="max-w-2xl mx-auto grid grid-cols-4">
+                <ul className="max-w-2xl mx-auto grid grid-cols-5">
                     {ZAKLADKI.map(({ id, nazwa }) => (
                         <li key={id}>
                             <a
                                 href={`#${id}`}
                                 aria-current={id === zakladka.id ? 'page' : undefined}
-                                className="relative flex flex-col items-center justify-center gap-0.5 h-16 text-sm font-semibold text-slate-600 aria-[current]:text-blue-700"
+                                className="relative flex flex-col items-center justify-center gap-0.5 h-16 text-[0.68rem] min-[22rem]:text-xs min-[26rem]:text-sm font-semibold text-slate-600 aria-[current]:text-blue-700"
                             >
                                 <Ikona nazwa={id} />
                                 {nazwa}

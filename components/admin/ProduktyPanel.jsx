@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { adresZdjecia } from '../../lib/daneStrony';
+import { adresMiniatury } from '../../lib/daneStrony';
 import { api } from '../../lib/apiPanelu';
 import { kwota, naGrosze } from '../../lib/cena';
 import { Blad, Ikona, NaglowekEdycji, Pole, Potwierdzenie, Przelacznik, klasaPola, klasaPrzycisku } from './wspolne';
@@ -34,7 +34,7 @@ export default function ProduktyPanel({ produkty, wybrany, onStan, onKomunikat, 
                     {produkty.map((produkt) => (
                         <li key={produkt.id}>
                             <a href={`#produkty/${produkt.id}`} className="flex items-center gap-4 p-3 hover:bg-slate-50">
-                                <Image src={adresZdjecia(produkt.zdjecia[0])} alt="" width={72} height={72} className={`w-18 h-18 shrink-0 rounded-lg object-cover bg-slate-100 ${produkt.ukryty ? 'opacity-50' : ''}`} />
+                                <Image src={adresMiniatury(produkt.zdjecia[0])} alt="" width={72} height={72} className={`w-18 h-18 shrink-0 rounded-lg object-cover bg-slate-100 ${produkt.ukryty ? 'opacity-50' : ''}`} />
                                 <span className="min-w-0 flex-grow">
                                     <span className="block font-semibold text-slate-900 leading-snug line-clamp-2 break-words">{produkt.nazwa}</span>
                                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
@@ -88,7 +88,7 @@ function EdycjaProduktu({ produkt, onStan, onKomunikat, onBladApi }) {
         if (!grosze) return setBlad('Podaj poprawną cenę, np. 89 albo 89,50.');
         setTrwa('Zapisuję…');
         return wykonaj(async () => {
-            const dane = { nazwa, opis, cena: grosze, dostepny, ukryty: !widoczny, zdjecia: await wyslijZdjecia(zdjecia, setTrwa) };
+            const dane = { nazwa, opis, cena: grosze, dostepny, ukryty: !widoczny, zdjecia: await wyslijZdjecia(zdjecia, setTrwa, { miniatury: true }) };
             return produkt ? api('PUT', `produkty/${produkt.id}`, dane) : api('POST', 'produkty', dane);
         }, widoczny ? 'Zapisano. Produkt jest już na stronie.' : 'Zapisano. Produkt jest ukryty.');
     };

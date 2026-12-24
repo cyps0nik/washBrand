@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api } from '../../lib/apiPanelu';
+import Powiadomienia, { usePowiadomienia } from './Powiadomienia';
 import { Blad, Ikona, Potwierdzenie, klasaPrzycisku } from './wspolne';
 
 const data = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -10,6 +11,8 @@ export default function ZapytaniaPanel({ zapytania, onStan, onKomunikat, onBladA
     const [blad, setBlad] = useState('');
     const [trwa, setTrwa] = useState(false);
     const [doUsuniecia, setDoUsuniecia] = useState(null);
+    const { naPoczatku, ...powiadomienia } = usePowiadomienia();
+    const kartaPowiadomien = <Powiadomienia {...powiadomienia} onKomunikat={onKomunikat} onBladApi={onBladApi} />;
 
     const wykonaj = async (akcja, komunikat) => {
         setBlad('');
@@ -30,6 +33,8 @@ export default function ZapytaniaPanel({ zapytania, onStan, onKomunikat, onBladA
         <>
             <h1 className="text-2xl font-bold text-slate-900 mb-2">Zapytania</h1>
             <p className="text-slate-700 mb-5">Wiadomości z formularzy na stronie. Po 2 miesiącach znikają same.</p>
+            {/* Włączone powiadomienia nie zasłaniają listy: karta schodzi na dół */}
+            <div className="mb-4 empty:hidden">{naPoczatku !== 'wlaczone' && kartaPowiadomien}</div>
             <div className="mb-4 empty:hidden"><Blad>{blad}</Blad></div>
 
             {zapytania.length === 0 ? (
@@ -59,6 +64,8 @@ export default function ZapytaniaPanel({ zapytania, onStan, onKomunikat, onBladA
                     ))}
                 </ul>
             )}
+
+            <div className="mt-6 empty:hidden">{naPoczatku === 'wlaczone' && kartaPowiadomien}</div>
 
             {doUsuniecia && (
                 <Potwierdzenie

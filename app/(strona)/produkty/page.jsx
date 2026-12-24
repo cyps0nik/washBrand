@@ -21,10 +21,10 @@ export const metadata = {
 
 export default function ProduktyPage() {
     return (
-        <div className="bg-kostka py-12 lg:py-16">
+        <div className="bg-white py-10 lg:py-16">
             <div className={kontener}>
                 <h1 className="text-4xl lg:text-5xl font-bold text-grafit">{produktySekcja.naglowek}</h1>
-                <p className="mt-4 mb-10 text-lg sm:text-xl text-grafit-jasny max-w-2xl">{produktySekcja.opis}</p>
+                <p className="mt-3 mb-8 lg:mb-12 text-lg text-grafit-jasny max-w-prose">{produktySekcja.opis}</p>
 
                 <ListaProduktow />
 

@@ -74,7 +74,7 @@ export const seo = {
 
 // Sekcja „Kontakt" na dole strony głównej
 export const kontakt = {
-    naglowek: "Gotowy na lśniącą kostkę, elewację i czyste panele?",
+    naglowek: "Chcesz odświeżyć kostkę, elewację albo panele?",
     opis: "Zadzwoń do nas lub napisz, aby umówić się na bezpłatną wycenę.",
     // Opcjonalne dodatkowe zdanie. Poprzedni tekst:
     // "Zakup naszych produktów możliwy jest również bezpośrednio przez telefon."
@@ -165,7 +165,7 @@ export const uslugi = [
     {
         id: "panele",
         nazwa: "Mycie paneli fotowoltaicznych",
-        opis: "Bezpieczne mycie wodą demineralizowaną, co pozwala przywrócić maksymalną wydajność instalacji bez ryzyka smug i zarysowań.",
+        opis: "Myjemy panele wodą demineralizowaną, która ogranicza powstawanie smug. Czyste panele lepiej wykorzystują słońce.",
         // TODO: treść od właściciela. Puste pola nie pokazują się na stronie.
         podstrona: {
             adres: "mycie-paneli-fotowoltaicznych",
@@ -237,19 +237,19 @@ export const produktySekcja = {
     opis: "Sprawdzona chemia i preparaty, których sami używamy na co dzień podczas realizacji zleceń.",
     opisSeo: "Profesjonalne środki czyszczące i impregnaty do kostki brukowej oraz elewacji.",
     jakZamawiac: "Jak zamawiać?",
-    jakZamawiacOpis: "Zadzwoń albo wybierz „Zapytaj o produkt” przy wybranym produkcie. Oddzwonimy i przygotujemy zamówienie do odbioru lub ustalimy szczegóły dostawy.",
+    jakZamawiacOpis: "Zadzwoń albo otwórz produkt i wybierz „Zapytaj o produkt”. Oddzwonimy i przygotujemy zamówienie do odbioru lub ustalimy szczegóły dostawy.",
     dostepny: "Dostępny",
     niedostepny: "Chwilowo brak",
     zadzwon: "Zadzwoń",
     zapytaj: "Zapytaj o produkt",
     blad: "Nie udało się wczytać produktów. Odśwież stronę albo zadzwoń:",
-    // Okienko „Zapytaj o produkt"
+    // Krótki formularz w oknie produktu
     poleWiadomosc: "Wiadomość (opcjonalnie)",
     przykladWiadomosc: "np. potrzebuję 2 sztuki, odbiór w Uniejowie",
     wyslij: "Wyślij pytanie"
 };
 
-// Sekcja „Dlaczego warto nas wybrać?"
+// Sekcja „Dlaczego warto nas wybrać?". Pisz tak, żeby niczego nie gwarantować: klient może Cię za to rozliczyć.
 export const dlaczegoMySekcja = {
     naglowek: "Dlaczego warto nas wybrać?"
 };
@@ -257,8 +257,8 @@ export const dlaczegoMySekcja = {
 export const dlaczegoMy = [
     {
         id: "szybko",
-        tytul: "Szybki czas realizacji",
-        opis: "Szanujemy Twój czas. Działamy sprawnie i terminowo, bez zbędnych opóźnień.",
+        tytul: "Sprawna realizacja",
+        opis: "Szanujemy Twój czas. Ustalamy dogodny termin i sprawnie bierzemy się do pracy.",
     },
     {
         id: "sprzet",
@@ -267,13 +267,13 @@ export const dlaczegoMy = [
     },
     {
         id: "gwarancja",
-        tytul: "Gwarancja jakości",
-        opis: "Jesteśmy pewni naszych usług. Pozostawiamy po sobie absolutną czystość.",
+        tytul: "Dbałość o efekt",
+        opis: "Zależy nam na dobrym efekcie, dlatego sposób mycia dobieramy do powierzchni.",
     },
     {
         id: "doswiadczenie",
         tytul: "Doświadczenie",
-        opis: "Umyte tysiące metrów kwadratowych paneli fotowoltaicznych i elewacji. Wiemy, co robimy.",
+        opis: "Na co dzień myjemy kostkę, elewacje i panele. Wiemy, jak podejść do różnych zabrudzeń.",
     },
 ];
 
@@ -382,7 +382,7 @@ export const kalkulator = {
 // Teksty formularza „Zamów bezpłatną wycenę".
 export const formularz = {
     naglowek: "Zamów bezpłatną wycenę",
-    opis: "Zostaw numer — oddzwonimy w ciągu 2 godzin z konkretną ofertą.",
+    opis: "Zostaw numer, a oddzwonimy i przygotujemy bezpłatną wycenę.",
     poleImie: "Imię (opcjonalnie)",
     przykladImie: "np. Jan Kowalski",
     poleTelefon: "Numer telefonu *",
@@ -396,7 +396,7 @@ export const formularz = {
     przycisk: "Wyślij zapytanie o bezpłatną wycenę",
     przyciskWysylanie: "Wysyłanie zgłoszenia...",
     sukcesNaglowek: "Dziękujemy za kontakt!",
-    sukcesOpis: "Otrzymaliśmy Twoje zapytanie. Oddzwonimy w ciągu 2 godzin.",
+    sukcesOpis: "Otrzymaliśmy Twoje zapytanie. Oddzwonimy, gdy tylko będzie to możliwe.",
     sukcesPilne: "Pilne? Zadzwoń:",
     kolejne: "Wyślij kolejne zapytanie",
     klauzulaRodo: "Administratorem Twoich danych jest Eco-Power. Podane dane wykorzystamy tylko do odpowiedzi na zapytanie i kontaktu w tej sprawie. Szczegóły i Twoje prawa:",
@@ -471,12 +471,13 @@ export const politykaPrywatnosci = {
             naglowek: "Pliki cookies i analityka",
             akapity: [
                 "Strona nie używa plików cookies do śledzenia i nie wyświetla reklam. Jedyny własny plik cookie służy do logowania właściciela do panelu i nie jest zapisywany u odwiedzających.",
+                "Liczymy, ile razy dziennie użyto przycisków na stronie (telefon, e-mail, WhatsApp, kalkulator, formularz). Zapisujemy samą sumę z danego dnia, bez adresu IP i innych informacji o osobie, która kliknęła.",
                 "Linki do Facebooka, Instagrama i WhatsAppa prowadzą do zewnętrznych serwisów, które mają własne polityki prywatności.",
                 "Film na stronie pochodzi z YouTube i jest osadzony w trybie o podwyższonej prywatności (youtube-nocookie.com). Wczytuje się dopiero po kliknięciu przycisku odtwarzania; wcześniej strona nie łączy się z YouTube. Po kliknięciu Google (operator YouTube) otrzymuje dane techniczne, np. adres IP, może zapisać informacje na Twoim urządzeniu i przetwarza te dane na własnych zasadach."
             ],
             // Strona pokazuje jeden z tych zestawów, zależnie od `analityka.wlaczona`
             akapityBezAnalityki: [
-                "Strona nie korzysta z narzędzi analitycznych."
+                "Strona nie korzysta z zewnętrznych narzędzi analitycznych."
             ],
             akapityZAnalityka: [
                 "Do zbiorczych statystyk odwiedzin (np. liczby wejść, oglądanych podstron, stron, z których trafiają odwiedzający, i czasu ładowania) używamy Cloudflare Web Analytics. Korzystamy z nich, żeby sprawdzać, jak działa strona – to nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).",

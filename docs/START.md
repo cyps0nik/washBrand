@@ -118,6 +118,9 @@ podglądu linku i zdjęć na podstronach usług.
 - [ ] Worker → **Settings → Variables and Secrets → Add → Secret**: nazwa `HASLO_PANELU`, wartość to hasło do panelu
       (co najmniej 12 znaków, najlepiej kilka przypadkowych słów). Bez niego panel się nie otworzy.
 - [ ] Zaloguj się na `/admin`, dodaj próbny produkt ze zdjęciem, sprawdź go na stronie i usuń.
+- [ ] Na telefonie wujka (Chrome): panel → menu → **Dodaj do ekranu głównego**, potem **Zapytania** → włącz powiadomienia
+  i kliknij **Wyślij próbne powiadomienie** przy zablokowanym ekranie. Jeśli przychodzi z opóźnieniem, wyłącz oszczędzanie
+  baterii dla Chrome (Ustawienia → Aplikacje → Chrome → Bateria → bez ograniczeń).
 
 ### 5. Podpięcie domeny
 - [ ] Worker `eco-power` → **Settings → Domains & Routes → Add → Custom Domain** → `ecopoweruniejow.pl`.
@@ -154,7 +157,7 @@ Jeśli maile nie dochodzą, przejdź do planu awaryjnego poniżej.
 #### Plan awaryjny: maile w spamie lub niedochodzące
 
 Zgłoszenia nie giną, bo są w panelu. Na ten czas wujek powinien zaglądać do „Zapytań” kilka razy dziennie,
-żeby dotrzymać obietnicy oddzwonienia w 2 godziny.
+żeby żadne zapytanie nie przepadło.
 
 **Co sprawdzić, po kolei:**
 - [ ] **Logi Workera:** czy jest `Formularz: wysyłka nieudana (kod)`. Kod `E_SENDER_NOT_VERIFIED` lub

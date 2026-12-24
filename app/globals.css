@@ -38,6 +38,13 @@ html {
   color-scheme: light;
 }
 
+/* Na telefonie strona pod otwartym oknem (np. produktu) się nie przewija */
+@media (pointer: coarse) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
 @layer base {
   /* Pola formularzy zawsze z ciemnym tekstem na białym tle, niezależnie od motywu systemu */
   input:not([type="range"]),

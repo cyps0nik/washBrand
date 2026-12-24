@@ -29,7 +29,7 @@ All business content lives in a single data module, completely separated from th
 - **Service offer with pricing** – per-m² prices for paving and facades, per-panel prices for photovoltaic panels
 - **Product catalog** – photos, description, price and availability, managed by the owner; the page and menu item appear only when there is something to show
 - **Before / after gallery** – paired photos added by the owner
-- **Owner panel (`/admin`)** – a phone-first, installable panel for products, gallery, service prices and incoming inquiries; photos are resized and stripped of metadata (including GPS) in the browser before upload
+- **Owner panel (`/admin`)** – a phone-first, installable panel for products, gallery, service prices and incoming inquiries, with push notifications for new inquiries and an anonymous click counter; photos are resized and stripped of metadata (including GPS) in the browser before upload
 - **Service subpages** – one page per service with content from `uslugi`, switched on individually once real texts exist
 - **Video section** – a YouTube embed (`youtube-nocookie.com`) loaded only after a click
 - **"Why us" section, FAQ and social proof** – all rendered from data

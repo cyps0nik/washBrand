@@ -1,6 +1,7 @@
 import { dostepnosc } from '../data/content';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import Licznik from './Licznik';
 import PasekMobilny from './PasekMobilny';
 
 // Wspólny układ strony dla klientów: menu, treść, stopka i pasek na telefonach.
@@ -20,6 +21,7 @@ export default function UkladStrony({ children }) {
             </main>
             <Footer />
             <PasekMobilny />
+            <Licznik />
         </>
     );
 }

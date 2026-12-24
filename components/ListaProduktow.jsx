@@ -1,18 +1,35 @@
 "use client";
 
-import { useState } from 'react';
+import Image from 'next/image';
+import { useCallback, useRef } from 'react';
 import { firma, produktySekcja } from '../data/content';
-import { useDaneStrony } from '../lib/daneStrony';
+import { adresMiniatury, useDaneStrony } from '../lib/daneStrony';
+import { useHash } from '../lib/useHash';
 import { kwota } from '../lib/cena';
-import ZdjeciaProduktu from './ZdjeciaProduktu';
-import PytanieOProdukt from './PytanieOProdukt';
-import { link, przyciskCichy, przyciskGlowny } from './klasy';
+import Ikona from './Ikona';
+import OknoProduktu, { Dostepnosc } from './OknoProduktu';
+import { link, przyciskGlowny } from './klasy';
 
 const telefon = `tel:${firma.telefon.replace(/\s/g, '')}`;
 
+// Produkty jako siatka zdjęć z ceną. Otwarty produkt jest w adresie (/produkty#produkt-…),
+// więc „wstecz" zamyka okno, a link do konkretnego produktu można komuś wysłać.
 export default function ListaProduktow() {
     const { produkty, gotowe, blad } = useDaneStrony();
-    const [wybrany, setWybrany] = useState(null); // produkt, o który pyta klient
+    const hash = useHash();
+    const otwartyZListy = useRef(false);
+    const wybrany = produkty.find((produkt) => `produkt-${produkt.id}` === hash);
+
+    const zamknij = useCallback(() => {
+        if (otwartyZListy.current) {
+            otwartyZListy.current = false;
+            window.history.back();
+            return;
+        }
+        // Wejście prosto z linku: nie ma dokąd wracać, więc tylko czyścimy adres
+        window.history.replaceState(null, '', window.location.pathname);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }, []);
 
     if (!gotowe) return <div className="h-64" aria-busy="true" />;
 
@@ -28,39 +45,33 @@ export default function ListaProduktow() {
 
     return (
         <>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-                {produkty.map((produkt) => (
-                    <li key={produkt.id} className="bg-white rounded-xl border border-fuga flex flex-col overflow-hidden">
-                        <ZdjeciaProduktu zdjecia={produkt.zdjecia} nazwa={produkt.nazwa} />
-
-                        <div className="p-5 flex flex-col flex-grow">
-                            <h2 className="text-xl font-semibold text-grafit leading-tight break-words">{produkt.nazwa}</h2>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
-                                <span className="text-2xl font-bold text-grafit">{kwota(produkt.cena)} zł</span>
-                                <span className={`font-medium ${produkt.dostepny ? 'text-lisc-ciemny' : 'text-grafit-jasny'}`}>
-                                    {produkt.dostepny ? produktySekcja.dostepny : produktySekcja.niedostepny}
-                                </span>
-                            </div>
-                            {produkt.opis && <p className="text-grafit-jasny mt-3 whitespace-pre-line break-words">{produkt.opis}</p>}
-
-                            <div className="grid grid-cols-2 gap-2 mt-auto pt-5">
-                                <a href={telefon} className={`${przyciskCichy} !px-3`}>
-                                    {produktySekcja.zadzwon}
-                                </a>
-                                <button
-                                    type="button"
-                                    onClick={() => setWybrany(produkt)}
-                                    className={`${przyciskGlowny} !px-3`}
-                                >
-                                    {produktySekcja.zapytaj}
-                                </button>
-                            </div>
+            <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10">
+                {produkty.map((produkt, i) => (
+                    <li key={produkt.id} className="flex flex-col min-w-0">
+                        <a href={`#produkt-${produkt.id}`} onClick={() => { otwartyZListy.current = true; }} className="group block rounded-xl">
+                            <Image
+                                src={adresMiniatury(produkt.zdjecia[0])}
+                                alt=""
+                                width={480}
+                                height={600}
+                                loading={i < 4 ? 'eager' : 'lazy'}
+                                className={`w-full aspect-[4/5] object-cover rounded-xl bg-kostka ${produkt.dostepny ? '' : 'opacity-60'}`}
+                            />
+                            <h2 className="mt-3 text-base sm:text-lg font-medium text-grafit leading-snug line-clamp-3 break-words group-hover:underline underline-offset-4">{produkt.nazwa}</h2>
+                        </a>
+                        <p className="mt-1 text-xl sm:text-2xl font-bold text-grafit">{kwota(produkt.cena)} zł</p>
+                        {!produkt.dostepny && <Dostepnosc produkt={produkt} />}
+                        <div className="mt-auto pt-3">
+                            <a href={telefon} aria-label={`${produktySekcja.zadzwon}: ${produkt.nazwa}`} className={`${przyciskGlowny} w-full !px-3`}>
+                                <Ikona nazwa="telefon" />
+                                {produktySekcja.zadzwon}
+                            </a>
                         </div>
                     </li>
                 ))}
             </ul>
 
-            {wybrany && <PytanieOProdukt key={wybrany.id} produkt={wybrany} onZamknij={() => setWybrany(null)} />}
+            {wybrany && <OknoProduktu key={wybrany.id} produkt={wybrany} onZamknij={zamknij} />}
         </>
     );
 }

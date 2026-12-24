@@ -23,7 +23,7 @@ export const polaczStawki = (wiersze) => ({
 // To, co widzi klient
 export async function daneStrony(env) {
     const [produkty, galeria, ceny] = await env.DB.batch([
-        env.DB.prepare('SELECT id, nazwa, opis, cena, zdjecia, dostepny FROM produkty WHERE ukryty = 0 ORDER BY utworzono DESC'),
+        env.DB.prepare('SELECT id, nazwa, opis, cena, zdjecia, dostepny FROM produkty WHERE ukryty = 0 ORDER BY dostepny DESC, utworzono DESC'),
         env.DB.prepare('SELECT id, tytul, przed, po FROM galeria ORDER BY utworzono DESC'),
         env.DB.prepare('SELECT usluga, stawka FROM ceny'),
     ]);

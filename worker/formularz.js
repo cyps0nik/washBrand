@@ -1,7 +1,9 @@
 import { formularz } from '../data/content.js';
 import { limityFormularza } from '../lib/limityFormularza.js';
 import { adresIp, zaDuzoProb } from './baza.js';
+import { policz } from './licznik.js';
 import { wyslijMail } from './mail.js';
+import { powiadomTelefony } from './powiadomienia.js';
 
 // Formularz wyceny i „Zapytaj o produkt” (POST /api/wycena). Zgłoszenie trafia do panelu i na mail firmy.
 
@@ -87,10 +89,12 @@ export async function obsluzFormularz(request, env, ctx) {
     const zapisane = await zapisz(env, pola);
     const mail = wyslijMail(env, pola);
     if (zapisane) {
-        ctx.waitUntil(mail); // zgłoszenie jest już w panelu, klient nie musi czekać na mail
+        // Zgłoszenie jest już w panelu, klient nie musi czekać na mail ani powiadomienie
+        ctx.waitUntil(Promise.all([mail, powiadomTelefony(env)]));
     } else if (!(await mail)) {
         // Ani panel, ani mail: nie udajemy sukcesu, tylko prosimy o telefon
         return odpowiedz({ success: false, error: formularz.bladWysylki, zadzwon: true }, 502);
     }
+    ctx.waitUntil(policz(env, 'formularz'));
     return odpowiedz({ success: true, error: null });
 }
