@@ -13,7 +13,7 @@ Website, small product catalog and owner panel for **Eco-Power**, a local cleani
 </p>
 
 <!-- TODO: po starcie dodać link do działającej strony -->
-> **Status:** built and tested locally, not live yet. The launch waits for the domain and the owner's photos.
+> **Status:** a trial version runs on Cloudflare, not launched yet. The launch waits for the domain and the owner's photos.
 >
 > The website itself is in Polish, the target audience being local customers.
 

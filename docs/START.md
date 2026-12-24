@@ -3,6 +3,19 @@
 Strona czeka na domenę `ecopoweruniejow.pl` i zdjęcia. Nazwy w panelach Hostido, Cloudflare i Google
 mogą się nieco różnić od opisanych.
 
+## Wersja próbna (działa od 24.12.2026)
+
+Strona stoi na Cloudflare pod adresem `eco-power.<subdomena konta>.workers.dev`, bez domeny i bez maili (zapytania widać
+w panelu). Google jej nie pokazuje, bo ten adres ma `noindex`, ale wejdzie na nią każdy, kto zna link.
+
+- **Nowa wersja kodu:** `npm run deploy` w folderze projektu. Po dodaniu pliku w `migrations/` najpierw `npm run baza`.
+- **Logowanie Wranglera** tylko z potrzebnymi uprawnieniami (bez dostępu do płatności):
+  ```bash
+  npx wrangler login --device --scopes account:read user:read workers_scripts:write workers_kv:write d1:write
+  ```
+- **Szyfrowanie włącza się samo:** nawet po wpisaniu adresu z `http://` strona i panel otwierają się przez `https://`.
+- **Przed prawdziwym startem** usuń w panelu próbne produkty, zdjęcia i zapytania oraz ustaw nowe hasło, jeśli próbne znał ktoś jeszcze.
+
 ## Wiadomość do wujka: panel
 
 Wyślij ją po uruchomieniu strony. Hasło podaj przez telefon albo osobiście, nie w tej samej wiadomości.
@@ -117,23 +130,22 @@ Kto przejmie konto GitHub lub Cloudflare, może podmienić stronę i zobaczyć z
 - [ ] Wklej link do filmu w `film.youtube`. Opcjonalnie dodaj podgląd `film.podglad`.
 - [ ] Włącz podstrony usług, które mają już treść (patrz wyżej). Pozostałe mogą dojść później.
 - [ ] `npm run lint`, `npm run build`, obejrzyj stronę przez `npm run preview` w widoku telefonu.
-- [ ] Załóż bazę i magazyn zdjęć (raz, z komputera, w folderze projektu). Gdy polecenie zapyta, czy dopisać coś
-      do konfiguracji, odpowiedz „nie”, a podane `database_id` i `id` wklej w `wrangler.jsonc` w miejsca `TODO`:
+- [x] Baza `eco-power` (w Unii Europejskiej, `--jurisdiction eu`) i magazyn zdjęć `ZDJECIA` założone, numery wpisane
+      w `wrangler.jsonc`. Na innym koncie Cloudflare trzeba je założyć od nowa i podmienić numery:
       ```bash
-      npx wrangler login
       npx wrangler d1 create eco-power --jurisdiction eu
       npx wrangler kv namespace create ZDJECIA
       npm run baza
       ```
-      `--jurisdiction eu` trzyma bazę z zapytaniami klientów w Unii Europejskiej.
 - [ ] Połącz zmiany z `main` i wypchnij:
       ```bash
       git switch main
       git merge --ff-only panel-admina
       git push origin main
       ```
-- [ ] Cloudflare → **Workers & Pages → Create application** → import repozytorium `washBrand`:
-      nazwa `eco-power`, gałąź `main`, budowanie `npm run build`, wdrożenie `npx wrangler deploy`.
+- [ ] Cloudflare → **Workers & Pages** → `eco-power` → **Settings → Builds → Connect** → repozytorium `washBrand`:
+      gałąź `main`, budowanie `npm run build`, wdrożenie `npx wrangler deploy`. Zrób to dopiero po połączeniu zmian z `main`,
+      bo starsza wersja z `main` nadpisałaby obecną. Od tej pory strona aktualizuje się sama po `git push`.
 - [ ] Worker → **Settings → Variables and Secrets → Add → Secret**: nazwa `HASLO_PANELU`, wartość to hasło do panelu
       (co najmniej 12 znaków, najlepiej kilka przypadkowych słów). Bez niego panel się nie otworzy.
 - [ ] Zaloguj się na `/admin`, dodaj próbny produkt ze zdjęciem, sprawdź go na stronie i usuń.
@@ -144,8 +156,8 @@ Kto przejmie konto GitHub lub Cloudflare, może podmienić stronę i zobaczyć z
 ### 5. Podpięcie domeny
 - [ ] Worker `eco-power` → **Settings → Domains & Routes → Add → Custom Domain** → `ecopoweruniejow.pl`.
 - [ ] To samo dla `www.ecopoweruniejow.pl`, a w **Rules** dodaj przekierowanie z `www` na adres bez `www`.
-- [ ] Cloudflare → domena → **SSL/TLS → Edge Certificates** → włącz **Always Use HTTPS**. Bez tego hasło do panelu
-      mogłoby pójść nieszyfrowane, a sam kod tego nie przekieruje, bo `/admin` nie przechodzi przez Workera.
+- [ ] Cloudflare → domena → **SSL/TLS → Edge Certificates** → włącz **Always Use HTTPS**. Panel, stronę główną, sklep
+      i formularze Worker i tak sam przenosi na `https://`; ten przełącznik obejmuje też pozostałe pliki.
 - [ ] Otwórz `http://ecopoweruniejow.pl/admin` (bez „s”): adres ma sam zmienić się na `https://`, a kłódka ma być prawidłowa.
 - [ ] Cloudflare → domena → **Security** → reguły limitu żądań (**Rate limiting rules**) → dodaj regułę.
       Darmowy plan daje jedną, tylko po ścieżce, z okresem 10 s:

@@ -32,8 +32,9 @@ Właściciel firmy **nie programuje**. Produkty, zdjęcia przed/po, ceny usług 
   Brak `tailwind.config.js`; ustawienia idą przez `@theme` w CSS. Nie dodawaj konfiguracji w stylu v3.
 - ESLint 9 flat config (`eslint-config-next/core-web-vitals`).
 - Hosting: **Cloudflare Workers (darmowy plan)**, eksport statyczny Next.js (`output: 'export'`, folder `out/`)
-  plus Worker (`worker/`, `wrangler.jsonc`) na formularze i panel, z bazą **D1** i magazynem zdjęć **KV**. Deploy po `git push` na `main` (Workers Builds). **Strona nie jest wdrożona:
-  start dopiero po zakupie domeny i dostaniu zdjęć** (lista kroków: `docs/START.md`).
+  plus Worker (`worker/`, `wrangler.jsonc`) na formularze i panel, z bazą **D1** i magazynem zdjęć **KV**. **Działa tylko wersja próbna** na `workers.dev`
+  (od 24.12.2026), wgrywana ręcznie: `npm run deploy`. Właściwy start po zakupie domeny i dostaniu zdjęć (`docs/START.md`);
+  wtedy deploy po `git push` na `main` (Workers Builds, jeszcze niepodłączone).
   **Nie używamy Vercela** (darmowy plan tylko niekomercyjnie). Bez SSR, Server Actions i optymalizacji zdjęć.
 - Zanim użyjesz API Next.js (metadata, `next/image`, sitemap, route handlers), przeczytaj odpowiedni
   przewodnik w `node_modules/next/dist/docs/` (patrz blok powyżej).
@@ -47,6 +48,7 @@ npm run preview  # build + lokalny Cloudflare z bazą, http://localhost:8787 (ma
                  # panel /admin wymaga hasła w .dev.vars (wzór: .dev.vars.example)
 npm run lint
 npm run build    # uruchom przed uznaniem zmiany za gotową
+npm run deploy   # build + wgranie na Cloudflare (publiczne od razu; tylko na prośbę)
 npm run baza     # zakłada lub aktualizuje tabele w bazie na Cloudflare (po dodaniu pliku w migrations/)
 npm run zdjecia  # zmniejsza zdjęcia z zdjecia-surowe/ do public/zdjecia/ (sharp z Next.js)
 ```
@@ -137,12 +139,17 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - **Ceny:** w bazie zawsze w groszach. Usługi netto (VAT dolicza strona), produkty brutto.
 - **Logowanie:** jedno hasło dla dwóch osób, podpisane ciasteczko na 60 dni, blokada po 8 błędnych próbach na 15 minut.
   Zmiana hasła wylogowuje wszystkich. Każda zmiana w API wymaga nagłówka `X-Panel: 1` (ochrona przed CSRF).
+- **Tylko HTTPS:** `wymusHttps()` w `worker/index.js` przenosi strony z `http://` na `https://`, a danych wysłanych bez szyfrowania
+  nie przyjmuje (403). Dlatego `/admin` jest w `run_worker_first`, choć to zwykły plik. Wyjątek: localhost i adresy IP (podgląd).
+  Lokalny Wrangler podmienia `https` w nagłówku `Location`, więc tego przekierowania nie sprawdzisz przez `npm run preview`.
 - **Limit prób** (`zaDuzoProb` w `worker/baza.js`): liczenie i zapis w jednym zapytaniu, wynik z `meta.changes`. Próba ponad
   limit niczego nie zapisuje, a stare wpisy kasuje tylko nocne sprzątanie. Nie dodawaj tam kasowania ani zapisu przy każdym żądaniu:
   darmowa baza ma dzienny limit odczytów i zapisów, a po nim odmawia pracy do północy UTC.
 - **Formularz** przyjmuje zgłoszenia tylko z własnej strony (`Sec-Fetch-Site`).
 - **CSP:** nowe zewnętrzne źródło (skrypt, ramka, obraz) trzeba dopisać w obu plikach z nagłówkami, inaczej przeglądarka je zablokuje.
   `'unsafe-inline'` w `script-src` zostaje, bo eksport statyczny Next.js wstawia skrypty w HTML; dlatego CSP to tylko druga linia obrony.
+- **Adres próbny** `*.workers.dev` ma `X-Robots-Tag: noindex` (oba pliki z nagłówkami), żeby Google nie pokazywał go zamiast domeny.
+  Na domenie tej blokady nie ma.
 - **Zapytania** kasują się po 60 dniach (`scheduled` w `worker/index.js`), bo tyle obiecuje polityka prywatności.
 - **Worker:** `index.js` (trasy), `strona.js`, `formularz.js`, `mail.js`, `panel.js`, `sesja.js`, `baza.js`, `powiadomienia.js`, `licznik.js`.
 
@@ -177,8 +184,9 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
   i opisy usług. Komunikat sezonowy: po starcie, gdy właściciel poda prawdziwą treść i termin.
 - `zaufaliNam` to **dane przykładowe** (wymyślone nazwy klientów). `widocznosc` je wyłącza i nie trafiają do `out/`.
   Nikt nie zgodził się na podanie nazwy firmy jako referencji.
-- Panel nie był jeszcze uruchomiony na prawdziwym koncie Cloudflare, tylko lokalnie (`npm run preview`).
-  `database_id` i `id` magazynu w `wrangler.jsonc` to `TODO` (docs/START.md, krok 4).
+- Wersja próbna sprawdzona na żywo: strona, nagłówki, kalkulator i zapis formularza w bazie. Na prawdziwym koncie
+  nie sprawdzono jeszcze panelu po zalogowaniu, zdjęć i powiadomień (wymagają `HASLO_PANELU`).
+- Lokalne dane `wrangler dev` są przypisane do `database_id`: po jego zmianie podgląd zaczyna z pustą bazą.
 - Brak domeny: `firma.adresStrony` jest puste (`TODO`), więc canonical/OG/sitemap wskazują `localhost`.
   Domenę wpisz dopiero po potwierdzeniu zakupu. Budżet: najwyżej 50 zł/mies. na wszystko.
 - Bez Profilu Firmy w Google (decyzja właściciela): widoczność opiera się na samej stronie i Search Console.

@@ -10,14 +10,14 @@
     "directory": "./out",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/produkty", "/uslugi/*", "/sitemap.xml", "/api/*", "/media/*"]
+    "run_worker_first": ["/", "/admin", "/produkty", "/uslugi/*", "/sitemap.xml", "/api/*", "/media/*"]
   },
-  // Baza: produkty, galeria, ceny i zapytania. ID podaje `npx wrangler d1 create` (docs/START.md)
+  // Baza w Unii Europejskiej: produkty, galeria, ceny i zapytania. ID nie jest tajne, bez logowania nic nie daje
   "d1_databases": [
-    { "binding": "DB", "database_name": "eco-power", "database_id": "TODO-wklej-id-bazy", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "eco-power", "database_id": "81ab764d-449d-4840-a621-e2a4dec2e3c7", "migrations_dir": "migrations" }
   ],
-  // Magazyn zdjęć z panelu. ID podaje `npx wrangler kv namespace create` (docs/START.md)
-  "kv_namespaces": [{ "binding": "ZDJECIA", "id": "TODO-wklej-id-magazynu" }],
+  // Magazyn zdjęć z panelu
+  "kv_namespaces": [{ "binding": "ZDJECIA", "id": "410029f445cb4818a2357766bdc1088c" }],
   // Codzienne sprzątanie: usuwa zapytania starsze niż 2 miesiące (zgodnie z polityką prywatności)
   "triggers": { "crons": ["0 3 * * *"] },
   // Wysyłka zgłoszeń przez Cloudflare Email Routing (darmowe dla zweryfikowanych adresów odbiorców)

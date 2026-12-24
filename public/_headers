@@ -8,3 +8,7 @@
 
 /admin
   X-Robots-Tag: noindex
+
+# Adres próbny z Cloudflare nie może trafić do Google, bo konkurowałby z prawdziwą domeną
+https://:projekt.:konto.workers.dev/*
+  X-Robots-Tag: noindex

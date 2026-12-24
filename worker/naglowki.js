@@ -25,8 +25,10 @@ const NAGLOWKI = {
     'X-Frame-Options': 'DENY',
 };
 
-export function zNaglowkami(odpowiedz) {
+export function zNaglowkami(odpowiedz, adres) {
     const nowa = new Response(odpowiedz.body, odpowiedz); // nagłówków oryginału nie zawsze da się zmienić
     for (const [nazwa, wartosc] of Object.entries(NAGLOWKI)) nowa.headers.set(nazwa, wartosc);
+    // Adres próbny z Cloudflare nie może trafić do Google, bo konkurowałby z prawdziwą domeną
+    if (new URL(adres).hostname.endsWith('.workers.dev')) nowa.headers.set('X-Robots-Tag', 'noindex');
     return nowa;
 }
