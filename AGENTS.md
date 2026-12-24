@@ -181,7 +181,8 @@ Końce linii: `.gitattributes` wymusza LF w repozytorium. Nie zmieniaj tego w ed
 - Obrazek Open Graph to tymczasowo rysunek z logo (`public/udostepnianie.jpg`, `TODO`: zdjęcie realizacji 1200×630).
   Numer telefonu jest na nim wpisany na stałe, więc po zmianie `firma.telefon` trzeba go podmienić.
 - `README.md` to opis projektu po angielsku (portfolio); osobnej instrukcji dla właściciela nie robimy.
-  Brakuje w nim linku do działającej strony i zrzutów ekranu (`docs/desktop.png`, `docs/mobile.png`).
+  Brakuje w nim linku do działającej strony (`TODO`, po starcie). Zrzuty góry strony są w `docs/desktop.png` i `docs/mobile.png`:
+  po zmianie hero, menu albo telefonu trzeba je zrobić od nowa, bez przykładowych produktów na obrazku.
 - JSON-LD (w `app/(strona)/page.jsx`) bierze wszystko z `content.js` (adres, `obszar`, usługi, social media).
 - Kalkulator celowo pokazuje „ok." (decyzja właściciela), a ceny pokazują brutto z netto obok.
   Stawki są netto, VAT 23% dolicza strona (`kalkulator.vatProcent`). `stawki` w `content.js` to tylko wartości startowe.
